@@ -315,6 +315,8 @@ header button#updBtn{background:var(--accent);border-color:var(--accent);color:v
 header button#updBtn:hover{filter:brightness(1.1);color:var(--on-accent)}
 #updBtn::before{content:"\2191";font-size:12px;line-height:1}
 header button#updBtn[hidden]{display:none}
+header button#proBtn[hidden],header button#proKeyBtn[hidden],header button#proTag[hidden]{display:none}
+header button#proTag{border-color:var(--accent);color:var(--accent);font-weight:500}
 #themeBtn::before,#monBtn::before{content:"";width:8px;height:8px;border-radius:50%;flex:none}
 #themeBtn[data-to="light"]::before{background:#ededea;border:1px solid #cfcfca}
 #themeBtn[data-to="dark"]::before{background:#262624;border:1px solid #5a5a55}
@@ -350,6 +352,9 @@ header button#updBtn[hidden]{display:none}
   <div class="spacer"></div>
   <span class="monbar" id="monBar"><select id="monInput" aria-label="Monitor input" title="Input to monitor (e.g. Move over USB)"><option value="">Default input</option></select><button id="monBtn" class="hb" title="Listen to the chosen input through the computer — independent of recording">Monitor</button><canvas id="monMeter" width="90" height="8" aria-label="Monitor level" hidden></canvas></span>
   <button id="updBtn" class="hb" hidden title="A newer version is available — click to install it">Update</button>
+  <button id="proBtn" class="hb" hidden title="See what Pro adds and get it">Get Pro</button>
+  <button id="proKeyBtn" class="hb" hidden title="Activate Pro with the key from your purchase">Enter your key</button>
+  <button id="proTag" class="hb" hidden title="Pro edition">Pro</button>
   <button id="langBtn" class="hb" title="Language">RU</button>
   <button id="themeBtn" class="hb" title="Switch theme">Dark</button>
   <button id="supportBtn" class="hb" title="Support the project — opens Ko-fi in your browser">Support</button>
@@ -2546,6 +2551,48 @@ async function installUpdate(){
   }catch(e){ clearInterval(tick); fail(e); }
 }
 $("#updBtn").onclick = offerUpdate;
+/* ───────── Pro: «Get Pro», ввод ключа, освободить компьютер (сборка Pro) ───────── */
+const PRO_FEATURES = "Ready now:\n• Key change moves your notes: by scale degrees or by a plain shift\n\nComing in 2.x:\n• Bass and melody generator in the project's key\n• Drag MIDI between Ableton Live and Move clips\n• Loop slicing: break → hits → Drum Rack + MIDI clip\n• Kit from sound: samples sorted onto pads by sound\n• Preset generation\n• Loop key detection and transpose\n• Live-set planner by key and tempo\n• Move a single track between projects\n• Timestamps in project names";
+async function loadPro(){
+  let p; try{ p = await api("GET", "/api/pro"); }catch(e){ return; }
+  S.pro = p;
+  $("#proBtn").hidden = !(p.edition === "free" && p.forSale);
+  const pro = p.edition === "pro";
+  $("#proTag").hidden = !pro;                                        // метка «Pro» видна и без ключа
+  $("#proKeyBtn").hidden = !(pro && !p.licensed);
+  $("#proTag").title = p.revoked ? "Your Pro key is no longer valid" : "Pro edition — click to see your key";
+}
+async function enterProKey(note){
+  const k = await askText((note ? note + "\n\n" : "") + "Enter your Pro key\n\nPaste the key you got after buying Pro.");
+  const key = (k ?? "").trim(); if(!key) return;
+  const free = S.pro?.edition !== "pro";
+  const tick = setInterval(() => { const j = S.jobs.pro; if(j && j.stage && j.stage!=="…") status(j.stage + (typeof j.progress==="number" ? ` ${Math.round(j.progress*100)}%` : "")); }, 300);
+  try{
+    status("Checking the key…");
+    const r = await runJob("pro", async () => { const a = await api("POST", "/api/pro/activate", {key}); return a.job ? await api("GET", "/api/jobs/"+a.job) : {status:"done", result:{}}; });
+    clearInterval(tick); status("");
+    if(free && r.installed) await ask("Pro is installed\n\nThe app is restarting. Pro opens in a new browser tab — you can close this one.", {ok:"OK", cancel:false});
+    else if(free) await ask("Pro is downloaded\n\nIt is in your Downloads folder. Quit this app and open the Pro one.", {ok:"OK", cancel:false});
+    else status("Pro key accepted");
+    await loadPro();
+  }catch(e){ clearInterval(tick); status(""); fail(e); }
+}
+async function offerPro(){
+  const r = await ask("KRJUK Move Manager Pro\n\n" + PRO_FEATURES, {ok:"Buy Pro", no:"I have a key"});
+  if(r === true && S.pro?.buyUrl) window.open(S.pro.buyUrl, "_blank", "noopener");
+  else if(r === false) enterProKey();
+}
+async function proTagClick(){
+  const p = S.pro || {};
+  if(!p.licensed || p.revoked){ enterProKey(p.revoked ? "Your Pro key is no longer valid" : ""); return; }
+  const r = await ask(`Pro is active on this computer\n\nYour key ends with …${p.keyTail || ""}`, {ok:"Release this computer", no:"Close"});
+  if(r !== true) return;
+  if(!await ask("Release this computer?\n\nThe key is freed, so you can use it on another computer. Pro stops working here.", {ok:"Release", danger:true})) return;
+  try{ await api("POST", "/api/pro/deactivate"); status("This computer is released"); await loadPro(); }catch(e){ fail(e); }
+}
+$("#proBtn").onclick = offerPro;
+$("#proKeyBtn").onclick = () => enterProKey();
+$("#proTag").onclick = proTagClick;
 $("#reportBtn").onclick = () => { $("#reportErr").textContent = ""; $("#autoRep").checked = S.autoReport === true; $("#report").classList.add("on"); $("#reportText").focus(); };
 $("#reportCancel").onclick = () => $("#report").classList.remove("on");
 $("#autoRep").onchange = e => setAutoReport(e.target.checked);
@@ -2595,7 +2642,7 @@ $("#authOk").onclick = submitCode;
 $("#authCancel").onclick = hideAuth;
 $("#code").addEventListener("keydown", e => { if(e.key==="Enter") submitCode(); if(e.key==="Escape") hideAuth(); });
 
-render(); loadConfig(); loadLib(); loadMove(); setTimeout(checkUpdate, 2500);
+render(); loadConfig(); loadLib(); loadMove(); setTimeout(checkUpdate, 2500); loadPro();
 try{ localStorage.removeItem("mm-view"); }catch(e){}   // программа всегда открывается в Projects
 try{   // …кроме перезагрузки после смены языка
   const back = JSON.parse(sessionStorage.getItem("mm-return") || "null"); sessionStorage.removeItem("mm-return");
