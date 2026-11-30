@@ -56,6 +56,7 @@ def machine_id(data_dir):
             return v
     except OSError:
         pass
+    # файл пропал или повреждён -> новый id; для Polar это новый компьютер и занятое место из лимита активаций
     v = str(uuid.uuid4())
     Path(data_dir).mkdir(parents=True, exist_ok=True)
     tmp = p.with_name(p.name + f".{os.getpid()}.tmp")
@@ -116,14 +117,20 @@ def validate(data_dir, post):
         return "offline"
     try:
         r = _call(post, "validate", {"key": d["key"], "organization_id": ORG_ID,
-                                     "activation_id": d.get("activationId")})
+                                     "activation_id": d.get("activationId"),
+                                     "benefit_id": BENEFIT_ID})
     except LicenseError:
         return "offline"
     if r.status_code == 404:
+        # Polar больше не знает ключ или активацию (возврат денег, удаление). Это не навсегда:
+        # status() даст licensed=False, а человек может ввести ключ заново, и он активируется снова
         st = "revoked"
     elif r.status_code == 200:
         try:
-            st = "granted" if r.json().get("status") == "granted" else "revoked"
+            j = r.json()
+            # ключ от другого товара (не «Pro 2») не открывает Pro
+            ok = j.get("status") == "granted" and j.get("benefit_id") == BENEFIT_ID
+            st = "granted" if ok else "revoked"
         except (ValueError, AttributeError):
             return "offline"
     else:

@@ -113,7 +113,7 @@ class LicenseTest(unittest.TestCase):
         self.assertEqual(lic.validate(self.dir, post), "valid")
         _, body, _ = post.calls[0]
         self.assertEqual(body, {"key": "KEY-ABCD", "organization_id": "ORG1",
-                                "activation_id": "ACT1"})
+                                "activation_id": "ACT1", "benefit_id": "B1"})
         self.assertGreater(self.stored()["checkedAt"], 1)
 
     def test_validate_revoked(self):
@@ -123,6 +123,28 @@ class LicenseTest(unittest.TestCase):
             self.assertEqual(self.stored()["status"], "revoked")
             self.assertEqual(lic.status(self.dir)["revoked"], True)
             self.assertEqual(lic.status(self.dir)["licensed"], False)
+
+    def test_validate_foreign_benefit_revoked(self):
+        self.put()
+        r = Resp(200, {"status": "granted", "benefit_id": "OTHER"})
+        self.assertEqual(lic.validate(self.dir, FakePost(r)), "revoked")
+        self.assertEqual(self.stored()["status"], "revoked")
+
+    def test_validate_server_errors_keep_status(self):
+        for code in (400, 500):
+            self.put()
+            self.assertEqual(lic.validate(self.dir, FakePost(Resp(code))), "offline")
+            self.assertEqual(self.stored()["status"], "granted")
+            self.assertEqual(self.stored()["checkedAt"], 1)
+
+    def test_activate_server_error_or_garbage(self):
+        class Bad(Resp):
+            def json(self):
+                raise ValueError("not json")
+        for r in (Resp(500), Bad(200)):
+            with self.assertRaises(lic.LicenseError):
+                lic.activate("K", self.dir, FakePost(r))
+            self.assertFalse((self.dir / "license.json").exists())
 
     def test_validate_404_is_revoked(self):
         self.put()
