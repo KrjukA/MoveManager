@@ -88,6 +88,7 @@ exact: {
   "There is no newer version for this computer": "Для этого компьютера новой версии нет",
   "The download is incomplete — try again": "Файл скачался не полностью — попробуйте ещё раз",
   "The update archive has no app inside": "В архиве обновления нет программы",
+  "The update archive has an unexpected app name": "В архиве обновления у программы неожиданное имя",
   "The app's folder name has symbols the installer can't handle — install it by hand": "В пути к программе есть символы, с которыми установка не справится, — установите вручную",
   "Connect to Move at this address": "Подключиться к Move по этому адресу", "Connect": "Подключить",
   "If Move isn't found by name, type its IP address — on Move: Settings → Wi-Fi.": "Если Move не находится по имени, введите его IP-адрес — на Move: Settings → Wi-Fi.",

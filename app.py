@@ -2336,7 +2336,8 @@ def _download_and_install(d, get, stage, dest_name=None):
         dest = None
         if dest_name:
             dest = Path(target).parent / new.name        # только рядом со старым приложением и под именем из архива
-            assert dest.parent == Path(target).parent
+            if "/" in new.name or "\\" in new.name or dest.parent != Path(target).parent:
+                raise AppError("The update archive has an unexpected app name")
         text = (updater.win_script if plat.startswith("win") else updater.mac_script)(target, new, os.getpid(), dest)
     except ValueError:
         raise AppError("The app's folder name has symbols the installer can't handle — install it by hand")
@@ -4108,6 +4109,8 @@ class Handler(BaseHTTPRequestHandler):
         if seg == ["update"] and m == "GET":
             return self.send_json(update_info(force=bool(q.get("force"))))
         if seg == ["update", "install"] and m == "POST":
+            if any(j in ("pro", "update") for j in running_jobs()):
+                raise AppError("Another update is already running")
             return self.send_json(start_job("update", job_update))
         if seg == ["pro"] and m == "GET":
             return self.send_json({"edition": EDITION,
@@ -4118,9 +4121,9 @@ class Handler(BaseHTTPRequestHandler):
             if EDITION != "pro" and any(j in ("pro", "update") for j in running_jobs()):
                 raise AppError("Another update is already running")
             key = str(b.get("key") or "").strip()
-            stored = license._load(DATA_DIR)
+            stored = license.stored_key(DATA_DIR)
             # повтор после неудачной загрузки: тот же ключ уже активирован — второе место в Polar не занимаем
-            again = EDITION != "pro" and license.status(DATA_DIR)["licensed"] and bool(stored) and stored["key"] == key
+            again = EDITION != "pro" and license.status(DATA_DIR)["licensed"] and bool(stored) and stored == key
             if not again:
                 try:
                     license.activate(key, DATA_DIR, requests.post)

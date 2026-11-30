@@ -5,6 +5,7 @@
 """
 import json
 import os
+import threading
 import time
 import uuid
 from pathlib import Path
@@ -20,6 +21,10 @@ API = "https://api.polar.sh/v1/customer-portal/license-keys"
 TIMEOUT = 15
 
 
+# файл license.json читают и пишут разные потоки (маршруты, проверка при запуске); сеть под замком не держим
+_LOCK = threading.Lock()
+
+
 class LicenseError(Exception):
     pass
 
@@ -27,7 +32,7 @@ class LicenseError(Exception):
 def _write(path, obj):
     # атомарно: временный файл + замена
     path = Path(path)
-    tmp = path.with_name(path.name + f".{os.getpid()}.tmp")
+    tmp = path.with_name(f"{path.name}.{os.getpid()}-{threading.get_ident()}.tmp")
     try:
         tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=2), "utf-8")
         os.replace(tmp, path)
@@ -41,6 +46,12 @@ def _load(data_dir):
         return d if isinstance(d, dict) and d.get("key") else None
     except (OSError, ValueError):
         return None
+
+
+def stored_key(data_dir):
+    """Сохранённый ключ или None (для app.py: приватный _load наружу не торчит)."""
+    d = _load(data_dir)
+    return d["key"] if d else None
 
 
 def _tail(key):
@@ -102,9 +113,10 @@ def activate(key, data_dir, post):
     if st != "granted":
         raise LicenseError("This key is no longer active.")
     Path(data_dir).mkdir(parents=True, exist_ok=True)
-    _write(Path(data_dir) / "license.json", {
-        "key": key, "activationId": act_id, "benefitId": benefit,
-        "status": "granted", "checkedAt": int(time.time())})
+    with _LOCK:
+        _write(Path(data_dir) / "license.json", {
+            "key": key, "activationId": act_id, "benefitId": benefit,
+            "status": "granted", "checkedAt": int(time.time())})
     return {"keyTail": _tail(key)}
 
 
@@ -113,7 +125,8 @@ def validate(data_dir, post):
     d = _load(data_dir)
     if not d:
         return "none"
-    if not ORG_ID:
+    if not ORG_ID or not BENEFIT_ID:
+        # релиз без полных констант не должен отзывать чужие ключи
         return "offline"
     try:
         r = _call(post, "validate", {"key": d["key"], "organization_id": ORG_ID,
@@ -135,9 +148,14 @@ def validate(data_dir, post):
             return "offline"
     else:
         return "offline"
-    d["status"] = st
-    d["checkedAt"] = int(time.time())
-    _write(Path(data_dir) / "license.json", d)
+    with _LOCK:
+        # пока ждали магазин, могли активировать заново (другой activationId) — новое не затираем
+        cur = _load(data_dir)
+        if not cur or cur.get("activationId") != d.get("activationId"):
+            return "valid" if st == "granted" else "revoked"
+        cur["status"] = st
+        cur["checkedAt"] = int(time.time())
+        _write(Path(data_dir) / "license.json", cur)
     return "valid" if st == "granted" else "revoked"
 
 
@@ -152,7 +170,11 @@ def deactivate(data_dir, post):
     # 404 — активации уже нет в магазине: освобождать нечего
     if r.status_code not in (200, 204, 404):
         raise LicenseError(f"The license server refused to release this computer (error {r.status_code}).")
-    (Path(data_dir) / "license.json").unlink(missing_ok=True)
+    with _LOCK:
+        cur = _load(data_dir)
+        # если за время запроса ключ активировали заново, новую активацию не стираем
+        if cur and cur.get("activationId") == d.get("activationId"):
+            (Path(data_dir) / "license.json").unlink(missing_ok=True)
 
 
 def status(data_dir):

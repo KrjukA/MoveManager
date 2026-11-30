@@ -59,18 +59,25 @@ class Routes(RouteBase):
     def test_retry_with_same_stored_key_does_not_reactivate(self):
         started = []
         with mock.patch.object(license, "status", return_value={"licensed": True, "revoked": False, "keyTail": "…abcd"}), \
-                mock.patch.object(license, "_load", return_value={"key": "KEY-abcd"}), \
+                mock.patch.object(license, "stored_key", return_value="KEY-abcd"), \
                 mock.patch.object(license, "activate", side_effect=AssertionError("no second activation")), \
                 mock.patch.object(app, "start_job", side_effect=lambda t, f: started.append(t) or {"id": "j2"}):
             st, _, b = self.post("/api/pro/activate", {"key": " KEY-abcd "})
             self.assertEqual((st, json.loads(b)), (200, {"job": "j2"}))
         self.assertEqual(started, ["pro"])
         with mock.patch.object(license, "status", return_value={"licensed": True, "revoked": False, "keyTail": "…abcd"}), \
-                mock.patch.object(license, "_load", return_value={"key": "KEY-abcd"}), \
+                mock.patch.object(license, "stored_key", return_value="KEY-abcd"), \
                 mock.patch.object(license, "activate", return_value={}) as act, \
                 mock.patch.object(app, "start_job", return_value={"id": "j3"}):
             self.post("/api/pro/activate", {"key": "OTHER"})
         act.assert_called_once()
+
+    def test_update_install_refused_while_pro_job_runs(self):
+        with mock.patch.object(app, "running_jobs", return_value=["pro"]), \
+                mock.patch.object(app, "start_job", side_effect=AssertionError("no job")):
+            st, _, b = self.post("/api/update/install")
+        self.assertEqual(st, 400)
+        self.assertEqual(json.loads(b)["message"], "Another update is already running")
 
     def test_activate_in_pro_edition_just_activates(self):
         with mock.patch.object(app, "EDITION", "pro"), mock.patch.object(license, "activate", return_value={}), \

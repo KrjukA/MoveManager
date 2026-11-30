@@ -185,6 +185,33 @@ class LicenseTest(unittest.TestCase):
             lic.deactivate(self.dir, FakePost(requests.ConnectionError()))
         self.assertTrue((self.dir / "license.json").exists())
 
+    def test_validate_without_benefit_id_is_offline_and_untouched(self):
+        self.put()
+        lic.BENEFIT_ID = ""
+        before = (self.dir / "license.json").read_text("utf-8")
+        post = FakePost(validated("revoked"))
+        self.assertEqual(lic.validate(self.dir, post), "offline")
+        self.assertEqual(post.calls, [])
+        self.assertEqual((self.dir / "license.json").read_text("utf-8"), before)
+
+    def test_validate_does_not_overwrite_newer_activation(self):
+        self.put()
+
+        def post(url, json=None, timeout=None):
+            # пока идёт запрос, человек активировал ключ заново
+            (self.dir / "license.json").write_text(__import__("json").dumps(
+                {"key": "KEY-ABCD", "activationId": "ACT2", "benefitId": "B1",
+                 "status": "granted", "checkedAt": 5}), "utf-8")
+            return Resp(404)
+        self.assertEqual(lic.validate(self.dir, post), "revoked")
+        st = self.stored()
+        self.assertEqual((st["activationId"], st["status"], st["checkedAt"]), ("ACT2", "granted", 5))
+
+    def test_stored_key(self):
+        self.assertIsNone(lic.stored_key(self.dir))
+        self.put()
+        self.assertEqual(lic.stored_key(self.dir), "KEY-ABCD")
+
     def test_machine_id_stable(self):
         a = lic.machine_id(self.dir)
         self.assertEqual(a, lic.machine_id(self.dir))
