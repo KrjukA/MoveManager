@@ -4117,10 +4117,15 @@ class Handler(BaseHTTPRequestHandler):
             b = self.body()
             if EDITION != "pro" and any(j in ("pro", "update") for j in running_jobs()):
                 raise AppError("Another update is already running")
-            try:
-                license.activate(str(b.get("key") or ""), DATA_DIR, requests.post)
-            except license.LicenseError as e:
-                raise AppError(str(e))
+            key = str(b.get("key") or "").strip()
+            stored = license._load(DATA_DIR)
+            # повтор после неудачной загрузки: тот же ключ уже активирован — второе место в Polar не занимаем
+            again = EDITION != "pro" and license.status(DATA_DIR)["licensed"] and bool(stored) and stored["key"] == key
+            if not again:
+                try:
+                    license.activate(key, DATA_DIR, requests.post)
+                except license.LicenseError as e:
+                    raise AppError(str(e))
             if EDITION == "pro":
                 return self.send_json({"ok": True})
             return self.send_json({"job": start_job("pro", job_install_pro)["id"]})

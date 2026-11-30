@@ -56,6 +56,22 @@ class Routes(RouteBase):
         self.assertEqual(act.call_args[0][0], "KEY-abcd")
         self.assertEqual(act.call_args[0][1], app.DATA_DIR)
 
+    def test_retry_with_same_stored_key_does_not_reactivate(self):
+        started = []
+        with mock.patch.object(license, "status", return_value={"licensed": True, "revoked": False, "keyTail": "…abcd"}), \
+                mock.patch.object(license, "_load", return_value={"key": "KEY-abcd"}), \
+                mock.patch.object(license, "activate", side_effect=AssertionError("no second activation")), \
+                mock.patch.object(app, "start_job", side_effect=lambda t, f: started.append(t) or {"id": "j2"}):
+            st, _, b = self.post("/api/pro/activate", {"key": " KEY-abcd "})
+            self.assertEqual((st, json.loads(b)), (200, {"job": "j2"}))
+        self.assertEqual(started, ["pro"])
+        with mock.patch.object(license, "status", return_value={"licensed": True, "revoked": False, "keyTail": "…abcd"}), \
+                mock.patch.object(license, "_load", return_value={"key": "KEY-abcd"}), \
+                mock.patch.object(license, "activate", return_value={}) as act, \
+                mock.patch.object(app, "start_job", return_value={"id": "j3"}):
+            self.post("/api/pro/activate", {"key": "OTHER"})
+        act.assert_called_once()
+
     def test_activate_in_pro_edition_just_activates(self):
         with mock.patch.object(app, "EDITION", "pro"), mock.patch.object(license, "activate", return_value={}), \
                 mock.patch.object(app, "start_job", side_effect=AssertionError("no job")):
