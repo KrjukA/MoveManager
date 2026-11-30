@@ -160,7 +160,8 @@ class Clip(unittest.TestCase):
         self.assertEqual(c["region"], {"start": 0.0, "end": 16.0, "loop": {"start": 0.0, "end": 16.0, "isEnabled": True}})
         self.assertEqual((c["gain"], c["transpose"], c["detune"], c["envelopes"]), (0.0, 0, 0.0, []))
         self.assertIs(c["isPlaying"], False)
-        self.assertEqual((c["name"], c["color"], c["stepEditorScrollPosition"]), ("", 9, 3.0))
+        # сборка 68: цвет — дорожки (5), а не образца (9): у Move цвет клипа всегда равен цвету его дорожки
+        self.assertEqual((c["name"], c["color"], c["stepEditorScrollPosition"]), ("", 5, 3.0))
         self.assertIsNot(c["timeSignature"], tmpl["timeSignature"])
 
     def test_audio_clip_without_template(self):
