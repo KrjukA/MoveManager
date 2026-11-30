@@ -6,6 +6,19 @@
 "use strict";
 const I18N = {ru: {
 exact: {
+  // Pro: сообщения сервера и лицензии (license.py)
+  "Another update is already running": "Другое обновление уже идёт",
+  "Couldn't reach the download server. Check your internet and try again": "Не удалось связаться с сервером загрузки. Проверьте интернет и попробуйте ещё раз",
+  "There is no Pro download for this computer": "Для этого компьютера нет загрузки Pro",
+  "No connection to the license server. Check your internet and try again.": "Нет связи с сервером лицензий. Проверьте интернет и попробуйте ещё раз.",
+  "Could not reach the license server. Try again later.": "Не удалось связаться с сервером лицензий. Попробуйте позже.",
+  "Pro is not on sale yet.": "KRJUK Move Manager Pro ещё не продаётся.",
+  "Enter your license key.": "Введите лицензионный ключ.",
+  "This key is not valid. Check it and try again.": "Этот ключ не подходит. Проверьте его и попробуйте ещё раз.",
+  "This key is already activated on 2 computers. Release one first.": "Этот ключ уже активирован на двух компьютерах. Сначала освободите один.",
+  "The license server sent an unexpected answer.": "Сервер лицензий прислал непонятный ответ.",
+  "This key is for another product.": "Этот ключ от другого продукта.",
+  "This key is no longer active.": "Этот ключ больше не действует.",
   "Save the changes (tracks, key, tempo) into the project": "Записать изменения (треки, тональность, темп) в проект",
   "Not saved yet": "Ещё не сохранено",
   "Copying on Move": "Копирую на Move",
@@ -310,6 +323,8 @@ exact: {
   "Empty folder. Drag files here from the other panel or from Finder.": "Пустая папка. Перетащите сюда файлы из другой панели или из Finder."
 },
 patterns: [
+  [/^The license server refused the key \(error (\d+)\)\.$/, "Сервер лицензий не принял ключ (ошибка $1)."],
+  [/^The license server refused to release this computer \(error (\d+)\)\.$/, "Сервер лицензий не освободил этот компьютер (ошибка $1)."],
   [/^Update to (\S+)$/, "Обновить до $1"],
   [/^Version (\S+) is available$/, "Вышла версия $1"],
   [/^You have (\S+)\.$/, "У вас $1."],

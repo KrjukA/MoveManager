@@ -35,9 +35,9 @@ def translate(strings, lang="ru"):
 
 def server_messages():
     """Неизменные тексты ошибок сервера (не f-строки)."""
-    src = (ROOT / "app.py").read_text("utf-8")
+    src = (ROOT / "app.py").read_text("utf-8") + (ROOT / "license.py").read_text("utf-8")
     out = set()
-    for m in re.finditer(r'(?:AppError|CellBusy|SshError|MoveOffline)\("((?:[^"\\]|\\.)*)"\)', src):
+    for m in re.finditer(r'(?:AppError|CellBusy|SshError|MoveOffline|LicenseError)\("((?:[^"\\]|\\.)*)"\)', src):
         out.add(m.group(1).replace('\\"', '"'))
     out.discard("Tests must not reach a real Move over HTTP")
     out.discard("Tests must not reach a real Move over SSH")

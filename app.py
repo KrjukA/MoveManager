@@ -34,6 +34,7 @@ import requests
 
 import drumgen
 import history
+import license
 import loops
 import report_labels
 import updater
@@ -76,6 +77,7 @@ PORT = int(os.environ.get("MOVE_MANAGER_PORT", "8765"))
 LOCK = threading.RLock()
 STARTED = time.time()
 BUILD = "67"          # номер сборки: виден в шапке программы и в журнале экспорта
+EDITION = "free"      # "free" — бесплатная программа, "pro" — расширенная (закрытая ветка)
 VERSION = "1.7.3"     # версия для друзей (релиз v1.7.3); в свойствах Mac-приложения и в отчёте
 RENDER_LOCK = threading.Lock()
 AUDIO_EXTS = {".wav", ".mp3", ".webm", ".m4a", ".mp4", ".ogg"}
@@ -2286,6 +2288,13 @@ def job_update(stage, get=None):
     d = update_info(get=get)
     if not d.get("newer") or not d.get("asset"):
         raise AppError("There is no newer version for this computer")
+    return _download_and_install(d, get, stage)
+
+
+def _download_and_install(d, get, stage, dest_name=None):
+    """Скачать архив d["asset"], распаковать и передать замену скрипту.
+    dest_name (любое истинное значение): новое приложение встаёт под своим именем из архива рядом со старым
+    (так Pro заменяет бесплатную); иначе — на место старого."""
     a, plat = d["asset"], sys.platform
     work = CACHE_DIR / "update"
     shutil.rmtree(work, ignore_errors=True)
@@ -2324,7 +2333,11 @@ def job_update(stage, get=None):
         return {"installed": False, "path": dst.as_posix(), "version": d["latest"]}
     script = work / ("install.bat" if plat.startswith("win") else "KRJUK-update-install.sh")
     try:
-        text = (updater.win_script if plat.startswith("win") else updater.mac_script)(target, new, os.getpid())
+        dest = None
+        if dest_name:
+            dest = Path(target).parent / new.name        # только рядом со старым приложением и под именем из архива
+            assert dest.parent == Path(target).parent
+        text = (updater.win_script if plat.startswith("win") else updater.mac_script)(target, new, os.getpid(), dest)
     except ValueError:
         raise AppError("The app's folder name has symbols the installer can't handle — install it by hand")
     script.write_text(text, encoding="utf-8", newline="\r\n" if plat.startswith("win") else "\n")
@@ -2332,6 +2345,18 @@ def job_update(stage, get=None):
     updater.launch_script(script, plat)
     _exit_soon()
     return {"installed": True, "version": d["latest"]}
+
+
+def job_install_pro(stage, get=None):
+    """Скачать и поставить Pro после активации ключа: последний релиз закрытого репозитория для этой системы."""
+    arm = updater.is_arm_mac() if sys.platform == "darwin" else False
+    try:
+        d = updater.fetch_latest(get or requests.get, "0", updater.asset_suffix(sys.platform, arm), repo=updater.PRO_REPO)
+    except (requests.exceptions.RequestException, OSError, ValueError, KeyError, TypeError):
+        raise AppError("Couldn't reach the download server. Check your internet and try again")
+    if not d.get("asset"):
+        raise AppError("There is no Pro download for this computer")
+    return _download_and_install(d, get, stage, dest_name=True)
 
 
 def running_jobs():
@@ -4084,6 +4109,27 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(update_info(force=bool(q.get("force"))))
         if seg == ["update", "install"] and m == "POST":
             return self.send_json(start_job("update", job_update))
+        if seg == ["pro"] and m == "GET":
+            return self.send_json({"edition": EDITION,
+                                   "forSale": bool(license.ORG_ID and license.BENEFIT_ID and license.BUY_URL),
+                                   "buyUrl": license.BUY_URL, **license.status(DATA_DIR)})
+        if seg == ["pro", "activate"] and m == "POST":
+            b = self.body()
+            if EDITION != "pro" and any(j in ("pro", "update") for j in running_jobs()):
+                raise AppError("Another update is already running")
+            try:
+                license.activate(str(b.get("key") or ""), DATA_DIR, requests.post)
+            except license.LicenseError as e:
+                raise AppError(str(e))
+            if EDITION == "pro":
+                return self.send_json({"ok": True})
+            return self.send_json({"job": start_job("pro", job_install_pro)["id"]})
+        if seg == ["pro", "deactivate"] and m == "POST":
+            try:
+                license.deactivate(DATA_DIR, requests.post)
+            except license.LicenseError as e:
+                raise AppError(str(e))
+            return self.send_json({"ok": True})
         if seg == ["config"] and m == "GET":
             return self.send_json({"library": str(Path(CFG["library"]).expanduser()), "libraryMissing": library_missing(),
                                    "moveUrl": CFG["move_url"],
