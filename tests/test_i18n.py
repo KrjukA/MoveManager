@@ -63,6 +63,16 @@ class Translate(unittest.TestCase):
                   "Delete clip", "Swing", "Ghosts", "Euclid", "½ time: off", "½ time: kick + snare"]
         self.assertEqual(translate(labels), labels)
 
+    def test_pro_feature_list_translated_by_paragraph(self):
+        html = (I18N.parent / "index.html").read_text(encoding="utf-8")
+        line = next(l for l in html.splitlines() if l.startswith("const PRO_FEATURES = "))
+        m = re.match(r'const PRO_FEATURES = (".*");', line)
+        self.assertTrue(m)
+        msg = "KRJUK Move Manager Pro\n\n" + json.loads(m.group(1))
+        got = translate([msg])[0]
+        for para in got.split("\n\n"):
+            self.assertRegex(para, CYR) if para != "KRJUK Move Manager Pro" else None
+
     def test_panel_and_generator_controls_are_russian(self):
         got = translate(["Description", "Notes", "To computer →", "← To Move", "Open", "Copy to computer →", "Tracks", "Clips",
                          "History", "Restore", "Genre", "Mutation", "Put in cell", "on computer"])

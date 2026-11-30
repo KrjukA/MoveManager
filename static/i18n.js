@@ -327,7 +327,6 @@ exact: {
   "Pro edition — click to see your key": "Pro-версия — нажмите, чтобы увидеть ключ",
   "Buy Pro": "Купить Pro", "I have a key": "У меня есть ключ", "Close": "Закрыть", "Release": "Освободить",
   "Release this computer": "Освободить этот компьютер",
-  "KRJUK Move Manager Pro": "KRJUK Move Manager Pro",
   "Enter your Pro key": "Введите ключ Pro",
   "Paste the key you got after buying Pro.": "Вставьте ключ, который вы получили при покупке Pro.",
   "Checking the key…": "Проверяю ключ…",
@@ -340,8 +339,9 @@ exact: {
   "Pro is active on this computer": "Pro включён на этом компьютере",
   "Release this computer?": "Освободить этот компьютер?",
   "The key is freed, so you can use it on another computer. Pro stops working here.": "Ключ освободится, и его можно будет использовать на другом компьютере. Здесь Pro перестанет работать.",
-  "Ready now:\n• Key change moves your notes: by scale degrees or by a plain shift\n\nComing in 2.x:\n• Bass and melody generator in the project's key\n• Drag MIDI between Ableton Live and Move clips\n• Loop slicing: break → hits → Drum Rack + MIDI clip\n• Kit from sound: samples sorted onto pads by sound\n• Preset generation\n• Loop key detection and transpose\n• Live-set planner by key and tempo\n• Move a single track between projects\n• Timestamps in project names":
-    "Уже есть:\n• При смене тональности ноты сдвигаются: по ступеням или просто на интервал\n\nВ версии 2.x:\n• Генератор баса и мелодий в тональности проекта\n• MIDI перетаскиванием между Ableton Live и клипами Move\n• Нарезка лупов: брейк → удары → Drum Rack + MIDI-клип\n• Кит по звуку: сэмплы раскладываются по пэдам по звучанию\n• Генерация пресетов\n• Тональность лупа: определение и транспонирование\n• Планировщик лайв-сета по тональности и темпу\n• Перенос одной дорожки между проектами\n• Дата и время в именах проектов",
+  "KRJUK Move Manager Pro": "KRJUK Move Manager Pro",
+  "Ready now:\n• Key change moves your notes: by scale degrees or by a plain shift": "Уже есть:\n• При смене тональности ноты сдвигаются: по ступеням или просто на интервал",
+  "Coming in 2.x:\n• Bass and melody generator in the project's key\n• Drag MIDI between Ableton Live and Move clips\n• Loop slicing: break → hits → Drum Rack + MIDI clip\n• Kit from sound: samples sorted onto pads by sound\n• Preset generation\n• Loop key detection and transpose\n• Live-set planner by key and tempo\n• Move a single track between projects\n• Timestamps in project names": "В версии 2.x:\n• Генератор баса и мелодий в тональности проекта\n• MIDI перетаскиванием между Ableton Live и клипами Move\n• Нарезка лупов: брейк → удары → Drum Rack + MIDI-клип\n• Кит по звуку: сэмплы раскладываются по пэдам по звучанию\n• Генерация пресетов\n• Тональность лупа: определение и транспонирование\n• Планировщик лайв-сета по тональности и темпу\n• Перенос одной дорожки между проектами\n• Дата и время в именах проектов",
   "Another": "Ещё вариант", "Put in cell": "В ячейку", "More": "Ещё", "on this computer": "на этом компьютере", "■ Stop": "■ Стоп", "▶ Play pattern": "▶ Слушать паттерн",
   "Empty folder. Drag files here from the other panel or from Finder.": "Пустая папка. Перетащите сюда файлы из другой панели или из Finder."
 },
