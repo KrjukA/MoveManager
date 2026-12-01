@@ -445,24 +445,29 @@ function ask(msg, o = {}){
     const ex = $("#askExtra"), er = $("#askErr");
     ex.hidden = !o.extra; ex.textContent = o.extra ? (window.tr ? window.tr(o.extra.label) : o.extra.label) : "";
     ex.onclick = () => o.extra.run();
+    ex.className = o.extra?.primary ? "primary" : "";
     er.hidden = true; er.textContent = ""; inp.placeholder = o.placeholder ? (window.tr ? window.tr(o.placeholder) : o.placeholder) : "";
     const dismissed = o.no ? null : (withInput ? null : false);     // Esc / щелчок мимо: при своей второй кнопке — null
     inp.hidden = !withInput; inp.value = withInput ? o.input : "";
+    let busy = false;                                                 // идёт o.submit: окно не закрываем, иначе потеряем ответ сервера
     const done = v => { m.classList.remove("on"); document.removeEventListener("keydown", key, true); res(v); };
     const key = e => {
+      if(busy){ e.preventDefault(); e.stopPropagation(); return; }
       if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done(dismissed); }
       else if(e.key === "Enter"){ e.preventDefault(); e.stopPropagation();    // Enter — кнопка в фокусе (их бывает несколько), иначе главная
         const f = document.activeElement; (f && f.tagName === "BUTTON" && m.contains(f) ? f : yes).click(); }
     };
     yes.onclick = async () => {
       if(o.submit){
-        yes.disabled = true; const bad = await o.submit(inp.value); yes.disabled = false;
+        busy = true; yes.disabled = no.disabled = ex.disabled = true;
+        const bad = await o.submit(inp.value);
+        busy = false; yes.disabled = no.disabled = ex.disabled = false;
         if(bad){ er.textContent = window.tr ? window.tr(bad) : bad; er.hidden = false; inp.focus(); return; }
       }
       done(withInput ? inp.value : true);
     };
     no.onclick = () => done(withInput ? null : false);
-    m.onclick = e => { if(e.target === m) done(dismissed); };
+    m.onclick = e => { if(e.target === m && !busy) done(dismissed); };
     document.addEventListener("keydown", key, true);
     m.classList.add("on");
     if(withInput){ inp.focus(); inp.select(); } else yes.focus();
@@ -2575,12 +2580,17 @@ async function loadPro(){
   $("#proTag").title = p.revoked ? "Your Pro key is no longer valid" : p.needsCheck ? "Pro could not check your key — click to activate again" : "Pro edition — click to see your key";
 }
 /* одно окно «Activate Pro»: список возможностей, поле ключа, «Buy Pro» (окно остаётся) и «Activate» */
-async function enterProKey(note){
+async function enterProKey(note, recheck){
   const free = S.pro?.edition !== "pro";
   let res = null;                                                   // ответ сервера на активацию
   const ok = await ask("Activate Pro\n\n" + (note ? note + "\n\n" : "") + PRO_FEATURES, {
     input: "", ok: "Activate", placeholder: "Paste your Pro key",
-    extra: {label: "Buy Pro", run: () => { if(S.pro?.buyUrl) window.open(S.pro.buyUrl, "_blank", "noopener"); }},
+    extra: recheck ? {label: "Check again", run: async () => {
+      const er = $("#askErr"); er.hidden = true;
+      try{ await api("GET", "/api/pro?check=1"); await loadPro(); }catch(e){ return; }
+      if(S.pro?.licensed){ $("#askNo").click(); status("Pro activated"); }
+      else { er.textContent = window.tr ? window.tr("Could not check the key. Check your internet and try again.") : "Could not check the key. Check your internet and try again."; er.hidden = false; }
+    }} : {label: "Buy Pro", run: () => { if(S.pro?.buyUrl) window.open(S.pro.buyUrl, "_blank", "noopener"); }},
     submit: async key => {
       if(!key.trim()) return "Enter your license key.";
       try{ res = await api("POST", "/api/pro/activate", {key: key.trim()}); return ""; }
@@ -2601,12 +2611,12 @@ const offerPro = () => enterProKey();
 async function proTagClick(){
   const p = S.pro || {};
   if(p.revoked){ enterProKey("Your Pro key is no longer valid."); return; }
-  if(p.needsCheck){ enterProKey(`Pro could not check your key for ${p.graceDays} days. Connect to the internet and activate again.`); return; }
+  if(p.needsCheck){ enterProKey(`Pro could not check your key for ${p.graceDays} days. Connect to the internet and activate again.`, true); return; }
   if(!p.licensed){ enterProKey(); return; }
   const r = await ask(`Pro is active on this computer\n\nYour key ends with …${p.keyTail || ""}`, {ok:"Deactivate this computer", no:"Close"});
   if(r !== true) return;
-  if(!await ask("Release this computer?\n\nThe key is freed, so you can use it on another computer. Pro stops working here.", {ok:"Release", danger:true})) return;
-  try{ await api("POST", "/api/pro/deactivate"); status("This computer is released"); await loadPro(); }catch(e){ fail(e); }
+  if(!await ask("Deactivate this computer?\n\nThe key is freed, so you can use it on another computer. Pro stops working here.", {ok:"Deactivate", danger:true})) return;
+  try{ await api("POST", "/api/pro/deactivate"); status("This computer is deactivated"); await loadPro(); }catch(e){ fail(e); }
 }
 $("#proBtn").onclick = offerPro;
 $("#proKeyBtn").onclick = proTagClick;

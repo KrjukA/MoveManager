@@ -4113,7 +4113,10 @@ class Handler(BaseHTTPRequestHandler):
                 raise AppError("Another update is already running")
             return self.send_json(start_job("update", job_update))
         if seg == ["pro"] and m == "GET":
-            pro_recheck()
+            if EDITION == "pro":
+                # срок без проверки вышел или в этом запуске ещё не спрашивали — отвечаем уже свежим статусом
+                cur = license.status(DATA_DIR)
+                pro_recheck(sync=cur["needsCheck"] or _RECHECK["at"] == 0.0, force=bool(q.get("check")))
             return self.send_json({"edition": EDITION,
                                    "forSale": bool(license.ORG_ID and license.BENEFIT_ID and license.BUY_URL),
                                    "buyUrl": license.BUY_URL, "graceDays": license.GRACE_DAYS,
@@ -4564,24 +4567,34 @@ def make_server():
 
 
 _RECHECK = {"at": 0.0, "busy": False}
+_RECHECK_LOCK = threading.Lock()
 
 
-def pro_recheck(sync=False, now=None):
-    """Pro: раз в час тихо спросить Polar про сохранённый ключ (продлевает срок без сети). Без сети ничего не меняется."""
-    if EDITION != "pro" or not license.stored_key(DATA_DIR):
+def pro_recheck(sync=False, now=None, force=False):
+    """Pro: спросить Polar про сохранённый ключ (продлевает срок без сети). В тестах — нет (как отправка отчётов).
+    Раз в час после настоящего ответа; без сети — повтор через 5 минут; force (кнопка «Check again») — без ожидания."""
+    if EDITION != "pro" or os.environ.get("MOVE_MANAGER_TESTING") or not license.stored_key(DATA_DIR):
         return False
     now = time.time() if now is None else now
-    if _RECHECK["busy"] or now - _RECHECK["at"] < 3600:
-        return False
-    _RECHECK["busy"], _RECHECK["at"] = True, now
+    with _RECHECK_LOCK:
+        if _RECHECK["busy"] or (not force and now - _RECHECK["at"] < 3600):
+            return False
+        _RECHECK["busy"] = True
+
+    def post(url, json=None, timeout=None):
+        return requests.post(url, json=json, timeout=min(timeout or 5, 5))     # окно не ждёт дольше 5 с
 
     def run():
+        res = "offline"
         try:
-            license.validate(DATA_DIR, requests.post)
+            res = license.validate(DATA_DIR, post)
         except Exception:  # noqa: BLE001  — проверка не должна ронять программу
             pass
         finally:
-            _RECHECK["busy"] = False
+            with _RECHECK_LOCK:
+                # час отсчитываем только от настоящего ответа Polar; без сети — повтор через 5 минут
+                _RECHECK["at"] = now if res in ("valid", "revoked") else now - 3600 + 300
+                _RECHECK["busy"] = False
     if sync:
         run()
     else:

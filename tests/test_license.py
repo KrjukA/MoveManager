@@ -187,6 +187,12 @@ class LicenseTest(unittest.TestCase):
         st = lic.status(self.dir, now=edge + 1)
         self.assertEqual((st["licensed"], st["needsCheck"], st["revoked"]), (False, True, False))
 
+    def test_future_checked_at_is_not_fresh(self):
+        self.put(checked=1_000_000 + 2 * 86400)
+        self.assertTrue(lic.status(self.dir, now=1_000_000)["needsCheck"])
+        self.put(checked=1_000_000 + 3600)                      # небольшой перевод часов — терпим
+        self.assertTrue(lic.status(self.dir, now=1_000_000)["licensed"])
+
     def test_validate_after_grace_restores_license(self):
         self.put(checked=int(time.time()) - (lic.GRACE_DAYS + 1) * 86400)
         self.assertTrue(lic.status(self.dir)["needsCheck"])

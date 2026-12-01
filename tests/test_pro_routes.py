@@ -57,16 +57,47 @@ class Routes(RouteBase):
             st, _, b = self.post("/api/pro/activate", {"key": "K1"})
         self.assertEqual((st, json.loads(b)), (200, {"ok": True}))
 
-    def test_pro_recheck_only_in_pro_and_throttled(self):
+    def _recheck(self, result="valid", **kw):
+        # охрану тестов снимаем явно: иначе pro_recheck в тестах ничего не делает
+        with mock.patch.dict(app.os.environ, {"MOVE_MANAGER_TESTING": ""}), \
+                mock.patch.object(license, "stored_key", return_value="K"), \
+                mock.patch.object(license, "validate", return_value=result) as v:
+            return app.pro_recheck(sync=True, **kw), v
+
+    def test_pro_recheck_guard_in_tests_and_free(self):
         with mock.patch.object(license, "stored_key", return_value="K"), \
-                mock.patch.object(license, "validate", return_value="valid") as v:
-            self.assertFalse(app.pro_recheck(sync=True, now=1e9))          # free — не спрашиваем
-            with mock.patch.object(app, "EDITION", "pro"):
-                app._RECHECK.update(at=0.0, busy=False)
-                self.assertTrue(app.pro_recheck(sync=True, now=1e9))
-                self.assertFalse(app.pro_recheck(sync=True, now=1e9 + 60))  # чаще раза в час — нет
-                self.assertTrue(app.pro_recheck(sync=True, now=1e9 + 3700))
-        self.assertEqual(v.call_count, 2)
+                mock.patch.object(license, "validate", side_effect=AssertionError("no network")), \
+                mock.patch.object(app, "EDITION", "pro"):
+            self.assertFalse(app.pro_recheck(sync=True, now=1e9))      # MOVE_MANAGER_TESTING=1
+        r, v = self._recheck(now=1e9)                                    # free
+        self.assertFalse(r)
+        v.assert_not_called()
+
+    def test_pro_recheck_throttled_and_offline_retries_in_5_minutes(self):
+        with mock.patch.object(app, "EDITION", "pro"):
+            app._RECHECK.update(at=0.0, busy=False)
+            self.assertTrue(self._recheck(now=1e9)[0])
+            self.assertEqual(app._RECHECK["at"], 1e9)                    # настоящий ответ — час ждём
+            self.assertFalse(self._recheck(now=1e9 + 60)[0])
+            self.assertTrue(self._recheck(now=1e9 + 3700)[0])
+            app._RECHECK.update(at=0.0, busy=False)
+            self.assertTrue(self._recheck("offline", now=2e9)[0])
+            self.assertEqual(app._RECHECK["at"], 2e9 - 3600 + 300)
+            self.assertFalse(self._recheck(now=2e9 + 100)[0])            # ещё рано
+            self.assertTrue(self._recheck(now=2e9 + 301)[0])             # через 5 минут снова
+            self.assertTrue(self._recheck(now=2e9 + 302, force=True)[0])
+            self.assertFalse(app._RECHECK["busy"])
+
+    def test_get_pro_rechecks_synchronously_when_needs_check(self):
+        calls = []
+        st = [{"licensed": False, "revoked": False, "needsCheck": True, "keyTail": "…a", "checkedAt": 1},
+              {"licensed": True, "revoked": False, "needsCheck": False, "keyTail": "…a", "checkedAt": 2}]
+        with mock.patch.object(app, "EDITION", "pro"), mock.patch.object(license, "status", side_effect=lambda *a, **k: st[1 if calls else 0]), \
+                mock.patch.object(app, "pro_recheck", side_effect=lambda **kw: calls.append(kw)):
+            d = json.loads(self.req("GET", "/api/pro?check=1")[2])
+        self.assertEqual(calls, [{"sync": True, "force": True}])
+        self.assertTrue(d["licensed"])
+        self.assertFalse(d["needsCheck"])
 
     def test_activate_error_is_400_with_text(self):
         with mock.patch.object(license, "activate", side_effect=license.LicenseError("Pro is not on sale yet.")):

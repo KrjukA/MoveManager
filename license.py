@@ -203,6 +203,7 @@ def status(data_dir, now=None):
     ok = d.get("status") == "granted"
     checked = d.get("checkedAt")
     now = time.time() if now is None else now
-    fresh = isinstance(checked, (int, float)) and now - checked <= GRACE_DAYS * 86400
+    # дата проверки больше чем на сутки в будущем — часы переводили назад, такой отметке не верим
+    fresh = isinstance(checked, (int, float)) and -86400 <= now - checked <= GRACE_DAYS * 86400
     return {"licensed": ok and fresh, "revoked": not ok, "needsCheck": ok and not fresh,
             "keyTail": _tail(d["key"]), "checkedAt": checked}
