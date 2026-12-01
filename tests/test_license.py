@@ -101,6 +101,29 @@ class LicenseTest(unittest.TestCase):
             lic.activate("K", self.dir, FakePost(granted(benefit="OTHER")))
         self.assertFalse((self.dir / "license.json").exists())
 
+    def _refused_releases_slot(self, reply, msg):
+        post = FakePost(reply, Resp(200))
+        with self.assertRaises(lic.LicenseError) as c:
+            lic.activate("K", self.dir, post)
+        self.assertIn(msg, str(c.exception))
+        url, body, _ = post.calls[-1]
+        self.assertTrue(url.endswith("/deactivate"))
+        self.assertEqual((body["key"], body["organization_id"], body["activation_id"]),
+                         ("K", "ORG1", "ACT9"))
+        self.assertFalse((self.dir / "license.json").exists())
+
+    def test_foreign_benefit_releases_slot(self):
+        self._refused_releases_slot(granted(benefit="OTHER", act="ACT9"), "another product")
+
+    def test_not_granted_releases_slot(self):
+        self._refused_releases_slot(granted(status="revoked", act="ACT9"), "no longer active")
+
+    def test_release_error_is_ignored(self):
+        post = FakePost(granted(benefit="OTHER"), requests.ConnectionError())
+        with self.assertRaises(lic.LicenseError) as c:
+            lic.activate("K", self.dir, post)
+        self.assertIn("another product", str(c.exception))
+
     def test_not_on_sale(self):
         lic.ORG_ID = ""
         post = FakePost(granted())

@@ -16,7 +16,7 @@ import requests
 
 # магазин Alex в Polar; пустые значения (в тестах) = «Pro ещё не продаётся»
 ORG_ID = "80d45042-a336-49b4-8c20-61b4bac4662a"
-BENEFIT_ID = "a255141b-4a10-471b-9ed3-bcb798c74bbc"
+BENEFIT_ID = "11226cfc-1f04-4db6-8201-571191196c5a"
 BUY_URL = "https://buy.polar.sh/polar_cl_dkglfmLlBTxNy5LoRYm3j6g9ymsH6FfvSRslP19aIIc"
 
 # сколько дней ключ работает без ответа Polar. Alex просил «несколько дней», разработчик выбрал 14; легко поменять
@@ -125,9 +125,15 @@ def activate(key, data_dir, post):
         act_id, benefit, st = data["id"], lk["benefit_id"], lk.get("status", "granted")
     except (ValueError, KeyError, TypeError):
         raise LicenseError("The license server sent an unexpected answer.")
-    if benefit != BENEFIT_ID:
-        raise LicenseError("This key is for another product.")
-    if st != "granted":
+    if benefit != BENEFIT_ID or st != "granted":
+        # активация в Polar уже создана и заняла одно из 2 мест: освобождаем, ошибки этого вызова не важны
+        try:
+            post(f"{API}/deactivate", json={"key": key, "organization_id": ORG_ID, "activation_id": act_id},
+                 timeout=TIMEOUT)
+        except Exception:
+            pass
+        if benefit != BENEFIT_ID:
+            raise LicenseError("This key is for another product.")
         raise LicenseError("This key is no longer active.")
     Path(data_dir).mkdir(parents=True, exist_ok=True)
     with _LOCK:
