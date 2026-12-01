@@ -4113,9 +4113,11 @@ class Handler(BaseHTTPRequestHandler):
                 raise AppError("Another update is already running")
             return self.send_json(start_job("update", job_update))
         if seg == ["pro"] and m == "GET":
+            pro_recheck()
             return self.send_json({"edition": EDITION,
                                    "forSale": bool(license.ORG_ID and license.BENEFIT_ID and license.BUY_URL),
-                                   "buyUrl": license.BUY_URL, **license.status(DATA_DIR)})
+                                   "buyUrl": license.BUY_URL, "graceDays": license.GRACE_DAYS,
+                                   **license.status(DATA_DIR)})
         if seg == ["pro", "activate"] and m == "POST":
             b = self.body()
             if EDITION != "pro" and any(j in ("pro", "update") for j in running_jobs()):
@@ -4124,6 +4126,10 @@ class Handler(BaseHTTPRequestHandler):
             stored = license.stored_key(DATA_DIR)
             # повтор после неудачной загрузки: тот же ключ уже активирован — второе место в Polar не занимаем
             again = EDITION != "pro" and license.status(DATA_DIR)["licensed"] and bool(stored) and stored == key
+            # Pro: тот же ключ уже на этом компьютере (срок без проверки вышел) — сначала спрашиваем Polar,
+            # новая активация занимала бы второе место из двух
+            if EDITION == "pro" and not again and stored and stored == key:
+                again = license.validate(DATA_DIR, requests.post) == "valid"
             if not again:
                 try:
                     license.activate(key, DATA_DIR, requests.post)
@@ -4555,6 +4561,32 @@ def make_server():
     srv.daemon_threads = True
     start_mine_scan()                     # свои барабанные клипы для генератора — в фоне, с первой секунды
     return srv, f"http://127.0.0.1:{PORT}"
+
+
+_RECHECK = {"at": 0.0, "busy": False}
+
+
+def pro_recheck(sync=False, now=None):
+    """Pro: раз в час тихо спросить Polar про сохранённый ключ (продлевает срок без сети). Без сети ничего не меняется."""
+    if EDITION != "pro" or not license.stored_key(DATA_DIR):
+        return False
+    now = time.time() if now is None else now
+    if _RECHECK["busy"] or now - _RECHECK["at"] < 3600:
+        return False
+    _RECHECK["busy"], _RECHECK["at"] = True, now
+
+    def run():
+        try:
+            license.validate(DATA_DIR, requests.post)
+        except Exception:  # noqa: BLE001  — проверка не должна ронять программу
+            pass
+        finally:
+            _RECHECK["busy"] = False
+    if sync:
+        run()
+    else:
+        threading.Thread(target=run, daemon=True).start()
+    return True
 
 
 def main():

@@ -1,8 +1,12 @@
 """Лицензия Pro (Polar): без сети, магазин подменён фальшивым post."""
 import json
+import socket
 import tempfile
+import time
 import unittest
 from pathlib import Path
+
+from unittest import mock
 
 import requests
 
@@ -43,29 +47,29 @@ class LicenseTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.dir = Path(self.tmp.name)
-        self._old = (lic.ORG_ID, lic.BENEFIT_ID)
-        lic.ORG_ID, lic.BENEFIT_ID = "ORG1", "B1"
+        self._old = (lic.ORG_ID, lic.BENEFIT_ID, lic.BUY_URL)
+        lic.ORG_ID, lic.BENEFIT_ID, lic.BUY_URL = "ORG1", "B1", "https://buy.invalid"
 
     def tearDown(self):
-        lic.ORG_ID, lic.BENEFIT_ID = self._old
+        lic.ORG_ID, lic.BENEFIT_ID, lic.BUY_URL = self._old
         self.tmp.cleanup()
 
     def stored(self):
         return json.loads((self.dir / "license.json").read_text("utf-8"))
 
-    def put(self, status="granted"):
+    def put(self, status="granted", checked=None):
         (self.dir / "license.json").write_text(json.dumps(
             {"key": "KEY-ABCD", "activationId": "ACT1", "benefitId": "B1",
-             "status": status, "checkedAt": 1}), "utf-8")
+             "status": status, "checkedAt": int(time.time()) if checked is None else checked}), "utf-8")
 
     def test_activate_saves_license(self):
         post = FakePost(granted())
-        out = lic.activate("  KEY-ABCD ", self.dir, post)
+        with mock.patch.object(socket, "gethostname", return_value="My-Mac.local"):
+            out = lic.activate("  KEY-ABCD ", self.dir, post)
         self.assertEqual(out, {"keyTail": "…ABCD"})
         url, body, _ = post.calls[0]
         self.assertTrue(url.endswith("/v1/customer-portal/license-keys/activate"))
-        self.assertEqual(body, {"key": "KEY-ABCD", "organization_id": "ORG1",
-                                "label": lic.machine_id(self.dir)})
+        self.assertEqual(body, {"key": "KEY-ABCD", "organization_id": "ORG1", "label": "My-Mac"})
         s = self.stored()
         self.assertEqual((s["key"], s["activationId"], s["benefitId"], s["status"]),
                          ("KEY-ABCD", "ACT1", "B1", "granted"))
@@ -88,7 +92,8 @@ class LicenseTest(unittest.TestCase):
     def test_limit_reached_message(self):
         with self.assertRaises(lic.LicenseError) as c:
             lic.activate("K", self.dir, FakePost(Resp(403)))
-        self.assertIn("2 computers", str(c.exception))
+        self.assertIn("already used on 2 computers", str(c.exception))
+        self.assertIn("release a computer in your Polar account", str(c.exception))
         self.assertFalse((self.dir / "license.json").exists())
 
     def test_foreign_benefit_refused(self):
@@ -108,13 +113,13 @@ class LicenseTest(unittest.TestCase):
             lic.activate("K", self.dir, post)
 
     def test_validate_granted(self):
-        self.put()
+        self.put(checked=1000)
         post = FakePost(validated())
         self.assertEqual(lic.validate(self.dir, post), "valid")
         _, body, _ = post.calls[0]
         self.assertEqual(body, {"key": "KEY-ABCD", "organization_id": "ORG1",
                                 "activation_id": "ACT1", "benefit_id": "B1"})
-        self.assertGreater(self.stored()["checkedAt"], 1)
+        self.assertGreater(self.stored()["checkedAt"], 1000)
 
     def test_validate_revoked(self):
         for st in ("revoked", "disabled"):
@@ -132,7 +137,7 @@ class LicenseTest(unittest.TestCase):
 
     def test_validate_server_errors_keep_status(self):
         for code in (400, 500):
-            self.put()
+            self.put(checked=1)
             self.assertEqual(lic.validate(self.dir, FakePost(Resp(code))), "offline")
             self.assertEqual(self.stored()["status"], "granted")
             self.assertEqual(self.stored()["checkedAt"], 1)
@@ -152,7 +157,7 @@ class LicenseTest(unittest.TestCase):
         self.assertEqual(self.stored()["status"], "revoked")
 
     def test_validate_offline_keeps_status(self):
-        self.put()
+        self.put(checked=1)
         self.assertEqual(lic.validate(self.dir, FakePost(requests.ConnectionError())), "offline")
         self.assertEqual(self.stored()["status"], "granted")
         self.assertEqual(self.stored()["checkedAt"], 1)
@@ -164,10 +169,47 @@ class LicenseTest(unittest.TestCase):
 
     def test_status(self):
         self.assertEqual(lic.status(self.dir),
-                         {"licensed": False, "revoked": False, "keyTail": None})
-        self.put()
-        self.assertEqual(lic.status(self.dir),
-                         {"licensed": True, "revoked": False, "keyTail": "…ABCD"})
+                         {"licensed": False, "revoked": False, "needsCheck": False,
+                          "keyTail": None, "checkedAt": None})
+        self.put(checked=5000)
+        self.assertEqual(lic.status(self.dir, now=5000),
+                         {"licensed": True, "revoked": False, "needsCheck": False,
+                          "keyTail": "…ABCD", "checkedAt": 5000})
+        self.put("revoked", checked=5000)
+        st = lic.status(self.dir, now=5000)
+        self.assertEqual((st["licensed"], st["revoked"], st["needsCheck"]), (False, True, False))
+
+    def test_grace_period_boundaries(self):
+        day = 86400
+        self.put(checked=1_000_000)
+        edge = 1_000_000 + lic.GRACE_DAYS * day
+        self.assertTrue(lic.status(self.dir, now=edge)["licensed"])
+        st = lic.status(self.dir, now=edge + 1)
+        self.assertEqual((st["licensed"], st["needsCheck"], st["revoked"]), (False, True, False))
+
+    def test_validate_after_grace_restores_license(self):
+        self.put(checked=int(time.time()) - (lic.GRACE_DAYS + 1) * 86400)
+        self.assertTrue(lic.status(self.dir)["needsCheck"])
+        self.assertEqual(lic.validate(self.dir, FakePost(validated())), "valid")
+        st = lic.status(self.dir)
+        self.assertEqual((st["licensed"], st["needsCheck"]), (True, False))
+
+    def test_offline_validate_does_not_extend_grace(self):
+        old = int(time.time()) - (lic.GRACE_DAYS + 1) * 86400
+        self.put(checked=old)
+        self.assertEqual(lic.validate(self.dir, FakePost(requests.ConnectionError())), "offline")
+        self.assertEqual(self.stored()["checkedAt"], old)
+        self.assertTrue(lic.status(self.dir)["needsCheck"])
+
+    def test_label_is_computer_name(self):
+        for host, want in (("Alex-MBP.local", "Alex-MBP"), ("Desk", "Desk"), ("x" * 150, "x" * 100)):
+            with mock.patch.object(socket, "gethostname", return_value=host):
+                self.assertEqual(lic._label(self.dir), want)
+
+    def test_label_falls_back_to_machine_id(self):
+        for host in ("", ".local"):
+            with mock.patch.object(socket, "gethostname", return_value=host):
+                self.assertEqual(lic._label(self.dir), lic.machine_id(self.dir))
 
     def test_deactivate_removes_file(self):
         self.put()

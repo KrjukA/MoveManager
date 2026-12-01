@@ -1,10 +1,12 @@
 """Лицензионный ключ Pro (Polar): активация, проверка, освобождение компьютера.
 
-В магазин уходят только ключ, id организации и случайный id компьютера (machine-id).
+В магазин уходят только ключ, id организации и имя компьютера (чтобы покупатель узнал свои устройства
+в кабинете Polar и сам освободил лишнее); почта и другие личные данные не передаются никогда.
 Конечные точки Polar для покупателя — без токена, нужен только id организации.
 """
 import json
 import os
+import socket
 import threading
 import time
 import uuid
@@ -12,10 +14,13 @@ from pathlib import Path
 
 import requests
 
-# заполняются, когда Alex заведёт организацию и товар в Polar; пока пусто — «Pro ещё не продаётся»
-ORG_ID = ""
-BENEFIT_ID = ""
-BUY_URL = ""
+# магазин Alex в Polar; пустые значения (в тестах) = «Pro ещё не продаётся»
+ORG_ID = "80d45042-a336-49b4-8c20-61b4bac4662a"
+BENEFIT_ID = "a255141b-4a10-471b-9ed3-bcb798c74bbc"
+BUY_URL = "https://buy.polar.sh/polar_cl_dkglfmLlBTxNy5LoRYm3j6g9ymsH6FfvSRslP19aIIc"
+
+# сколько дней ключ работает без ответа Polar. Alex просил «несколько дней», разработчик выбрал 14; легко поменять
+GRACE_DAYS = 14
 
 API = "https://api.polar.sh/v1/customer-portal/license-keys"
 TIMEOUT = 15
@@ -76,6 +81,18 @@ def machine_id(data_dir):
     return v
 
 
+def _label(data_dir):
+    """Подпись активации в Polar: имя компьютера без «.local», до 100 знаков; пусто — machine-id."""
+    try:
+        name = socket.gethostname().strip()
+    except OSError:
+        name = ""
+    if name.lower().endswith(".local"):
+        name = name[:-6]
+    name = name.strip()[:100]
+    return name or machine_id(data_dir)
+
+
 def _call(post, action, body):
     try:
         return post(f"{API}/{action}", json=body, timeout=TIMEOUT)
@@ -95,11 +112,11 @@ def activate(key, data_dir, post):
     key = (key or "").strip()
     if not key:
         raise LicenseError("Enter your license key.")
-    r = _call(post, "activate", {"key": key, "organization_id": ORG_ID, "label": machine_id(data_dir)})
+    r = _call(post, "activate", {"key": key, "organization_id": ORG_ID, "label": _label(data_dir)})
     if r.status_code == 404:
         raise LicenseError("This key is not valid. Check it and try again.")
     if r.status_code == 403:
-        raise LicenseError("This key is already activated on 2 computers. Release one first.")
+        raise LicenseError("This key can't be activated: it is already used on 2 computers, or it is no longer valid. You can release a computer in your Polar account.")
     if r.status_code != 200:
         raise LicenseError(f"The license server refused the key (error {r.status_code}).")
     try:
@@ -154,7 +171,8 @@ def validate(data_dir, post):
         if not cur or cur.get("activationId") != d.get("activationId"):
             return "valid" if st == "granted" else "revoked"
         cur["status"] = st
-        cur["checkedAt"] = int(time.time())
+        if st == "granted":
+            cur["checkedAt"] = int(time.time())    # только успешный ответ Polar продлевает срок без сети
         _write(Path(data_dir) / "license.json", cur)
     return "valid" if st == "granted" else "revoked"
 
@@ -177,9 +195,14 @@ def deactivate(data_dir, post):
             (Path(data_dir) / "license.json").unlink(missing_ok=True)
 
 
-def status(data_dir):
+def status(data_dir, now=None):
+    """licensed — «granted» и последний ответ Polar не старше GRACE_DAYS; needsCheck — «granted», но срок вышел."""
     d = _load(data_dir)
     if not d:
-        return {"licensed": False, "revoked": False, "keyTail": None}
+        return {"licensed": False, "revoked": False, "needsCheck": False, "keyTail": None, "checkedAt": None}
     ok = d.get("status") == "granted"
-    return {"licensed": ok, "revoked": not ok, "keyTail": _tail(d["key"])}
+    checked = d.get("checkedAt")
+    now = time.time() if now is None else now
+    fresh = isinstance(checked, (int, float)) and now - checked <= GRACE_DAYS * 86400
+    return {"licensed": ok and fresh, "revoked": not ok, "needsCheck": ok and not fresh,
+            "keyTail": _tail(d["key"]), "checkedAt": checked}

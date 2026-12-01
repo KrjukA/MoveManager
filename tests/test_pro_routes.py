@@ -34,10 +34,39 @@ class Routes(RouteBase):
 
     def test_info_for_sale(self):
         with mock.patch.object(license, "ORG_ID", "o"), mock.patch.object(license, "BENEFIT_ID", "b"), \
-                mock.patch.object(license, "BUY_URL", "https://buy.invalid"):
+                mock.patch.object(license, "BUY_URL", "https://buy.invalid"), \
+                mock.patch.object(license, "GRACE_DAYS", 9):
             d = json.loads(self.req("GET", "/api/pro")[2])
         self.assertTrue(d["forSale"])
+        self.assertEqual(d["graceDays"], 9)
+        self.assertIs(d["needsCheck"], False)
         self.assertEqual(d["buyUrl"], "https://buy.invalid")
+
+    def test_info_passes_needs_check(self):
+        st = {"licensed": False, "revoked": False, "needsCheck": True, "keyTail": "…abcd", "checkedAt": 1}
+        with mock.patch.object(license, "status", return_value=st):
+            d = json.loads(self.req("GET", "/api/pro")[2])
+        self.assertTrue(d["needsCheck"])
+        self.assertEqual(d["graceDays"], license.GRACE_DAYS)
+
+    def test_pro_same_key_after_grace_validates_before_activating(self):
+        with mock.patch.object(app, "EDITION", "pro"), mock.patch.object(license, "stored_key", return_value="K1"), \
+                mock.patch.object(license, "status", return_value={"licensed": False}), \
+                mock.patch.object(license, "validate", return_value="valid"), \
+                mock.patch.object(license, "activate", side_effect=AssertionError("no new activation")):
+            st, _, b = self.post("/api/pro/activate", {"key": "K1"})
+        self.assertEqual((st, json.loads(b)), (200, {"ok": True}))
+
+    def test_pro_recheck_only_in_pro_and_throttled(self):
+        with mock.patch.object(license, "stored_key", return_value="K"), \
+                mock.patch.object(license, "validate", return_value="valid") as v:
+            self.assertFalse(app.pro_recheck(sync=True, now=1e9))          # free — не спрашиваем
+            with mock.patch.object(app, "EDITION", "pro"):
+                app._RECHECK.update(at=0.0, busy=False)
+                self.assertTrue(app.pro_recheck(sync=True, now=1e9))
+                self.assertFalse(app.pro_recheck(sync=True, now=1e9 + 60))  # чаще раза в час — нет
+                self.assertTrue(app.pro_recheck(sync=True, now=1e9 + 3700))
+        self.assertEqual(v.call_count, 2)
 
     def test_activate_error_is_400_with_text(self):
         with mock.patch.object(license, "activate", side_effect=license.LicenseError("Pro is not on sale yet.")):
@@ -58,14 +87,14 @@ class Routes(RouteBase):
 
     def test_retry_with_same_stored_key_does_not_reactivate(self):
         started = []
-        with mock.patch.object(license, "status", return_value={"licensed": True, "revoked": False, "keyTail": "…abcd"}), \
+        with mock.patch.object(license, "status", return_value={"licensed": True, "revoked": False, "needsCheck": False, "keyTail": "…abcd"}), \
                 mock.patch.object(license, "stored_key", return_value="KEY-abcd"), \
                 mock.patch.object(license, "activate", side_effect=AssertionError("no second activation")), \
                 mock.patch.object(app, "start_job", side_effect=lambda t, f: started.append(t) or {"id": "j2"}):
             st, _, b = self.post("/api/pro/activate", {"key": " KEY-abcd "})
             self.assertEqual((st, json.loads(b)), (200, {"job": "j2"}))
         self.assertEqual(started, ["pro"])
-        with mock.patch.object(license, "status", return_value={"licensed": True, "revoked": False, "keyTail": "…abcd"}), \
+        with mock.patch.object(license, "status", return_value={"licensed": True, "revoked": False, "needsCheck": False, "keyTail": "…abcd"}), \
                 mock.patch.object(license, "stored_key", return_value="KEY-abcd"), \
                 mock.patch.object(license, "activate", return_value={}) as act, \
                 mock.patch.object(app, "start_job", return_value={"id": "j3"}):
