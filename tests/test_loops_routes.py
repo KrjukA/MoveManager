@@ -159,7 +159,7 @@ class Loops(RouteBase):
         self.move_song["tracks"][1]["clipSlots"][3]["clip"] = audio()
         self.run_job(*self.send([("a 120bpm.wav", wav_bytes(2.0))]))
         c = self.writes[0]["tracks"][1]["clipSlots"][0]["clip"]
-        self.assertEqual((c["color"], c["transpose"]), (4, 0))
+        self.assertEqual((c["color"], c["transpose"]), (11, 0))      # сборка 68: цвет дорожки, не образца
 
     def test_add_loops_busy_409_before_upload(self):
         self.move_song["tracks"][1]["clipSlots"][1]["clip"] = audio()

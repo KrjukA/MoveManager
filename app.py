@@ -76,7 +76,7 @@ def backups_dir():
 PORT = int(os.environ.get("MOVE_MANAGER_PORT", "8765"))
 LOCK = threading.RLock()
 STARTED = time.time()
-BUILD = "67"          # номер сборки: виден в шапке программы и в журнале экспорта
+BUILD = "68"          # номер сборки: виден в шапке программы и в журнале экспорта
 EDITION = "free"      # "free" — бесплатная программа, "pro" — расширенная (закрытая ветка)
 VERSION = "1.7.3"     # версия для друзей (релиз v1.7.3); в свойствах Mac-приложения и в отчёте
 RENDER_LOCK = threading.Lock()
@@ -387,6 +387,19 @@ def repair_grooves(song):
     return changed
 
 
+def track_color(tr):
+    """Цвет дорожки (число палитры Move) или None. У Move цвет клипа всегда равен цвету его дорожки."""
+    c = (tr or {}).get("color")
+    return c if isinstance(c, int) and not isinstance(c, bool) else None
+
+
+def recolor(clip, tr):
+    """Клип в ячейке дорожки tr получает её цвет (сборка 68: раньше брался цвет клипа-образца или старой дорожки)."""
+    if clip is not None and track_color(tr) is not None:
+        clip["color"] = track_color(tr)
+    return clip
+
+
 def put_clip(song, track, scene, notes, length):
     """Ставит клип с нотами в ячейку. Длина — вверх до целого такта, не меньше одного такта."""
     tr, slot = _slot(song, track, scene)
@@ -410,8 +423,7 @@ def put_clip(song, track, scene, notes, length):
     else:
         # образца нет (пустой проект): поля как у настоящих клипов Move — с пустыми значениями Move не открывает
         # проект («Unable to load»). Цвет — цвет дорожки, grooveId у всех клипов Move равен 1.
-        color = tr.get("color")
-        clip = {"isPlaying": False, "name": "", "color": color if isinstance(color, int) and not isinstance(color, bool) else 1,
+        clip = {"isPlaying": False, "name": "", "color": track_color(tr) or 1,
                 "isEnabled": True, "grooveId": 1, "stepEditorScrollPosition": 0.0}
     if "grooves" in song:                           # у настоящих проектов Move список грувов есть всегда
         gid, known = groove_id(song), {g.get("id") for g in (song.get("grooves") or []) if isinstance(g, dict)}
@@ -422,7 +434,7 @@ def put_clip(song, track, scene, notes, length):
     clip.update({"isPlaying": False, "name": "", "timeSignature": ts,
                  "region": {"start": 0.0, "end": total, "loop": {"start": 0.0, "end": total, "isEnabled": True}},
                  "notes": list(notes), "envelopes": []})
-    slot["clip"] = clip
+    slot["clip"] = recolor(clip, tr)
     return song
 
 
@@ -469,10 +481,10 @@ def clip_op(song, op, src, dst, replace=False):
     if op == "swap" and b:
         back = copy.deepcopy(b)
         back["isPlaying"] = False
-        s_slot["clip"] = back
+        s_slot["clip"] = recolor(back, s_track)
     elif op in ("move", "swap"):
         s_slot["clip"] = None
-    d_slot["clip"] = moved
+    d_slot["clip"] = recolor(moved, d_track)
     return song
 
 

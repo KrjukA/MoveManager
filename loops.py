@@ -170,6 +170,8 @@ def audio_clip(template, sample_rel, tempo, beats, ts, color):
     base = {k: copy.deepcopy(v) for k, v in (template or {}).items() if k in keep}
     clip = {"isPlaying": False, "name": "", "color": color, "isEnabled": True, "stepEditorScrollPosition": 0.0}
     clip.update(base)
+    if isinstance(color, int) and not isinstance(color, bool):
+        clip["color"] = color                   # сборка 68: цвет дорожки, а не клипа-образца с другой дорожки
     clip.update({
         "isPlaying": False,
         "name": "",
