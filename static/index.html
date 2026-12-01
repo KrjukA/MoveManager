@@ -315,6 +315,8 @@ header button#updBtn{background:var(--accent);border-color:var(--accent);color:v
 header button#updBtn:hover{filter:brightness(1.1);color:var(--on-accent)}
 #updBtn::before{content:"\2191";font-size:12px;line-height:1}
 header button#updBtn[hidden]{display:none}
+header button#proBtn[hidden],header button#proKeyBtn[hidden],header button#proTag[hidden]{display:none}
+header button#proTag{border-color:var(--accent);color:var(--accent);font-weight:500}
 #themeBtn::before,#monBtn::before{content:"";width:8px;height:8px;border-radius:50%;flex:none}
 #themeBtn[data-to="light"]::before{background:#ededea;border:1px solid #cfcfca}
 #themeBtn[data-to="dark"]::before{background:#262624;border:1px solid #5a5a55}
@@ -350,6 +352,9 @@ header button#updBtn[hidden]{display:none}
   <div class="spacer"></div>
   <span class="monbar" id="monBar"><select id="monInput" aria-label="Monitor input" title="Input to monitor (e.g. Move over USB)"><option value="">Default input</option></select><button id="monBtn" class="hb" title="Listen to the chosen input through the computer — independent of recording">Monitor</button><canvas id="monMeter" width="90" height="8" aria-label="Monitor level" hidden></canvas></span>
   <button id="updBtn" class="hb" hidden title="A newer version is available — click to install it">Update</button>
+  <button id="proBtn" class="hb" hidden title="See what Pro adds and get it">Get Pro</button>
+  <button id="proKeyBtn" class="hb" hidden title="Activate Pro with the key from your purchase">Enter your key</button>
+  <button id="proTag" class="hb" hidden title="Pro edition">Pro</button>
   <button id="langBtn" class="hb" title="Language">RU</button>
   <button id="themeBtn" class="hb" title="Switch theme">Dark</button>
   <button id="supportBtn" class="hb" title="Support the project — opens Ko-fi in your browser">Support</button>
@@ -410,7 +415,8 @@ header button#updBtn[hidden]{display:none}
   <h4 id="askTitle"></h4>
   <p id="askBody"></p>
   <input type="text" id="askInput" autocomplete="off" hidden>
-  <div class="row"><button id="askNo">Cancel</button><button class="primary" id="askYes">OK</button></div>
+  <div class="err" id="askErr" hidden></div>
+  <div class="row"><button id="askNo">Cancel</button><button id="askExtra" hidden></button><button class="primary" id="askYes">OK</button></div>
 </div></div>
 
 <script src="/static/i18n.js"></script>
@@ -435,17 +441,33 @@ function ask(msg, o = {}){
     yes.classList.toggle("danger", danger);
     no.hidden = o.cancel === false;
     no.textContent = window.tr ? window.tr(o.no || "Cancel") : (o.no || "Cancel");
+    // o.extra {label, run}: ещё одна кнопка, окно не закрывает. o.submit(value) → строка с ошибкой (окно остаётся) или ""
+    const ex = $("#askExtra"), er = $("#askErr");
+    ex.hidden = !o.extra; ex.textContent = o.extra ? (window.tr ? window.tr(o.extra.label) : o.extra.label) : "";
+    ex.onclick = () => o.extra.run();
+    ex.className = o.extra?.primary ? "primary" : "";
+    er.hidden = true; er.textContent = ""; inp.placeholder = o.placeholder ? (window.tr ? window.tr(o.placeholder) : o.placeholder) : "";
     const dismissed = o.no ? null : (withInput ? null : false);     // Esc / щелчок мимо: при своей второй кнопке — null
     inp.hidden = !withInput; inp.value = withInput ? o.input : "";
+    let busy = false;                                                 // идёт o.submit: окно не закрываем, иначе потеряем ответ сервера
     const done = v => { m.classList.remove("on"); document.removeEventListener("keydown", key, true); res(v); };
     const key = e => {
+      if(busy){ e.preventDefault(); e.stopPropagation(); return; }
       if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); done(dismissed); }
       else if(e.key === "Enter"){ e.preventDefault(); e.stopPropagation();    // Enter — кнопка в фокусе (их бывает несколько), иначе главная
         const f = document.activeElement; (f && f.tagName === "BUTTON" && m.contains(f) ? f : yes).click(); }
     };
-    yes.onclick = () => done(withInput ? inp.value : true);
+    yes.onclick = async () => {
+      if(o.submit){
+        busy = true; yes.disabled = no.disabled = ex.disabled = true;
+        const bad = await o.submit(inp.value);
+        busy = false; yes.disabled = no.disabled = ex.disabled = false;
+        if(bad){ er.textContent = window.tr ? window.tr(bad) : bad; er.hidden = false; inp.focus(); return; }
+      }
+      done(withInput ? inp.value : true);
+    };
     no.onclick = () => done(withInput ? null : false);
-    m.onclick = e => { if(e.target === m) done(dismissed); };
+    m.onclick = e => { if(e.target === m && !busy) done(dismissed); };
     document.addEventListener("keydown", key, true);
     m.classList.add("on");
     if(withInput){ inp.focus(); inp.select(); } else yes.focus();
@@ -2546,6 +2568,59 @@ async function installUpdate(){
   }catch(e){ clearInterval(tick); fail(e); }
 }
 $("#updBtn").onclick = offerUpdate;
+/* ───────── Pro: «Get Pro», ввод ключа, освободить компьютер (сборка Pro) ───────── */
+const PRO_FEATURES = "Ready now:\n• Key change moves your notes: by scale degrees or by a plain shift\n\nComing in 2.x:\n• Bass and melody generator in the project's key\n• Drag MIDI between Ableton Live and Move clips\n• Loop slicing: break → hits → Drum Rack + MIDI clip\n• Kit from sound: samples sorted onto pads by sound\n• Preset generation\n• Loop key detection and transpose\n• Live-set planner by key and tempo\n• Move a single track between projects\n• Timestamps in project names";
+async function loadPro(){
+  let p; try{ p = await api("GET", "/api/pro"); }catch(e){ return; }
+  S.pro = p;
+  $("#proBtn").hidden = !(p.edition === "free" && p.forSale);
+  const pro = p.edition === "pro";
+  $("#proTag").hidden = !pro;                                        // метка «Pro» видна и без ключа
+  $("#proKeyBtn").hidden = !(pro && !p.licensed);
+  $("#proTag").title = p.revoked ? "Your Pro key is no longer valid" : p.needsCheck ? "Pro could not check your key — click to activate again" : "Pro edition — click to see your key";
+}
+/* одно окно «Activate Pro»: список возможностей, поле ключа, «Buy Pro» (окно остаётся) и «Activate» */
+async function enterProKey(note, recheck){
+  const free = S.pro?.edition !== "pro";
+  let res = null;                                                   // ответ сервера на активацию
+  const ok = await ask("Activate Pro\n\n" + (note ? note + "\n\n" : "") + PRO_FEATURES, {
+    input: "", ok: "Activate", placeholder: "Paste your Pro key",
+    extra: recheck ? {label: "Check again", run: async () => {
+      const er = $("#askErr"); er.hidden = true;
+      try{ await api("GET", "/api/pro?check=1"); await loadPro(); }catch(e){ return; }
+      if(S.pro?.licensed){ $("#askNo").click(); status("Pro activated"); }
+      else { er.textContent = window.tr ? window.tr("Could not check the key. Check your internet and try again.") : "Could not check the key. Check your internet and try again."; er.hidden = false; }
+    }} : {label: "Buy Pro", run: () => { if(S.pro?.buyUrl) window.open(S.pro.buyUrl, "_blank", "noopener"); }},
+    submit: async key => {
+      if(!key.trim()) return "Enter your license key.";
+      try{ res = await api("POST", "/api/pro/activate", {key: key.trim()}); return ""; }
+      catch(e){ return e.message || String(e); }
+    }});
+  if(ok === null || !res) return;
+  if(!free){ await loadPro(); status("Pro activated"); return; }
+  const tick = setInterval(() => { const j = S.jobs.pro; if(j && j.stage && j.stage!=="…") status(j.stage + (typeof j.progress==="number" ? ` ${Math.round(j.progress*100)}%` : "")); }, 300);
+  try{
+    const r = await runJob("pro", async () => res.job ? await api("GET", "/api/jobs/"+res.job) : {status:"done", result:{}});
+    clearInterval(tick); status("");
+    if(r.installed) await ask("Pro is installed\n\nThe app is restarting. Pro opens in a new browser tab — you can close this one.", {ok:"OK", cancel:false});
+    else await ask("Pro is downloaded\n\nIt is in your Downloads folder. Quit this app and open the Pro one.", {ok:"OK", cancel:false});
+    await loadPro();
+  }catch(e){ clearInterval(tick); status(""); fail(e); }
+}
+const offerPro = () => enterProKey();
+async function proTagClick(){
+  const p = S.pro || {};
+  if(p.revoked){ enterProKey("Your Pro key is no longer valid."); return; }
+  if(p.needsCheck){ enterProKey(`Pro could not check your key for ${p.graceDays} days. Connect to the internet and activate again.`, true); return; }
+  if(!p.licensed){ enterProKey(); return; }
+  const r = await ask(`Pro is active on this computer\n\nYour key ends with …${p.keyTail || ""}`, {ok:"Deactivate this computer", no:"Close"});
+  if(r !== true) return;
+  if(!await ask("Deactivate this computer?\n\nThe key is freed, so you can use it on another computer. Pro stops working here.", {ok:"Deactivate", danger:true})) return;
+  try{ await api("POST", "/api/pro/deactivate"); status("This computer is deactivated"); await loadPro(); }catch(e){ fail(e); }
+}
+$("#proBtn").onclick = offerPro;
+$("#proKeyBtn").onclick = proTagClick;
+$("#proTag").onclick = proTagClick;
 $("#reportBtn").onclick = () => { $("#reportErr").textContent = ""; $("#autoRep").checked = S.autoReport === true; $("#report").classList.add("on"); $("#reportText").focus(); };
 $("#reportCancel").onclick = () => $("#report").classList.remove("on");
 $("#autoRep").onchange = e => setAutoReport(e.target.checked);
@@ -2595,7 +2670,7 @@ $("#authOk").onclick = submitCode;
 $("#authCancel").onclick = hideAuth;
 $("#code").addEventListener("keydown", e => { if(e.key==="Enter") submitCode(); if(e.key==="Escape") hideAuth(); });
 
-render(); loadConfig(); loadLib(); loadMove(); setTimeout(checkUpdate, 2500);
+render(); loadConfig(); loadLib(); loadMove(); setTimeout(checkUpdate, 2500); loadPro();
 try{ localStorage.removeItem("mm-view"); }catch(e){}   // программа всегда открывается в Projects
 try{   // …кроме перезагрузки после смены языка
   const back = JSON.parse(sessionStorage.getItem("mm-return") || "null"); sessionStorage.removeItem("mm-return");

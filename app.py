@@ -34,6 +34,7 @@ import requests
 
 import drumgen
 import history
+import license
 import loops
 import report_labels
 import updater
@@ -76,6 +77,7 @@ PORT = int(os.environ.get("MOVE_MANAGER_PORT", "8765"))
 LOCK = threading.RLock()
 STARTED = time.time()
 BUILD = "68"          # номер сборки: виден в шапке программы и в журнале экспорта
+EDITION = "free"      # "free" — бесплатная программа, "pro" — расширенная (закрытая ветка)
 VERSION = "1.7.3"     # версия для друзей (релиз v1.7.3); в свойствах Mac-приложения и в отчёте
 RENDER_LOCK = threading.Lock()
 AUDIO_EXTS = {".wav", ".mp3", ".webm", ".m4a", ".mp4", ".ogg"}
@@ -2298,6 +2300,13 @@ def job_update(stage, get=None):
     d = update_info(get=get)
     if not d.get("newer") or not d.get("asset"):
         raise AppError("There is no newer version for this computer")
+    return _download_and_install(d, get, stage)
+
+
+def _download_and_install(d, get, stage, dest_name=None):
+    """Скачать архив d["asset"], распаковать и передать замену скрипту.
+    dest_name (любое истинное значение): новое приложение встаёт под своим именем из архива рядом со старым
+    (так Pro заменяет бесплатную); иначе — на место старого."""
     a, plat = d["asset"], sys.platform
     work = CACHE_DIR / "update"
     shutil.rmtree(work, ignore_errors=True)
@@ -2336,7 +2345,12 @@ def job_update(stage, get=None):
         return {"installed": False, "path": dst.as_posix(), "version": d["latest"]}
     script = work / ("install.bat" if plat.startswith("win") else "KRJUK-update-install.sh")
     try:
-        text = (updater.win_script if plat.startswith("win") else updater.mac_script)(target, new, os.getpid())
+        dest = None
+        if dest_name:
+            dest = Path(target).parent / new.name        # только рядом со старым приложением и под именем из архива
+            if "/" in new.name or "\\" in new.name or dest.parent != Path(target).parent:
+                raise AppError("The update archive has an unexpected app name")
+        text = (updater.win_script if plat.startswith("win") else updater.mac_script)(target, new, os.getpid(), dest)
     except ValueError:
         raise AppError("The app's folder name has symbols the installer can't handle — install it by hand")
     script.write_text(text, encoding="utf-8", newline="\r\n" if plat.startswith("win") else "\n")
@@ -2344,6 +2358,18 @@ def job_update(stage, get=None):
     updater.launch_script(script, plat)
     _exit_soon()
     return {"installed": True, "version": d["latest"]}
+
+
+def job_install_pro(stage, get=None):
+    """Скачать и поставить Pro после активации ключа: последний релиз закрытого репозитория для этой системы."""
+    arm = updater.is_arm_mac() if sys.platform == "darwin" else False
+    try:
+        d = updater.fetch_latest(get or requests.get, "0", updater.asset_suffix(sys.platform, arm), repo=updater.PRO_REPO)
+    except (requests.exceptions.RequestException, OSError, ValueError, KeyError, TypeError):
+        raise AppError("Couldn't reach the download server. Check your internet and try again")
+    if not d.get("asset"):
+        raise AppError("There is no Pro download for this computer")
+    return _download_and_install(d, get, stage, dest_name=True)
 
 
 def running_jobs():
@@ -4095,7 +4121,44 @@ class Handler(BaseHTTPRequestHandler):
         if seg == ["update"] and m == "GET":
             return self.send_json(update_info(force=bool(q.get("force"))))
         if seg == ["update", "install"] and m == "POST":
+            if any(j in ("pro", "update") for j in running_jobs()):
+                raise AppError("Another update is already running")
             return self.send_json(start_job("update", job_update))
+        if seg == ["pro"] and m == "GET":
+            if EDITION == "pro":
+                # срок без проверки вышел или в этом запуске ещё не спрашивали — отвечаем уже свежим статусом
+                cur = license.status(DATA_DIR)
+                pro_recheck(sync=cur["needsCheck"] or _RECHECK["at"] == 0.0, force=bool(q.get("check")))
+            return self.send_json({"edition": EDITION,
+                                   "forSale": bool(license.ORG_ID and license.BENEFIT_ID and license.BUY_URL),
+                                   "buyUrl": license.BUY_URL, "graceDays": license.GRACE_DAYS,
+                                   **license.status(DATA_DIR)})
+        if seg == ["pro", "activate"] and m == "POST":
+            b = self.body()
+            if EDITION != "pro" and any(j in ("pro", "update") for j in running_jobs()):
+                raise AppError("Another update is already running")
+            key = str(b.get("key") or "").strip()
+            stored = license.stored_key(DATA_DIR)
+            # повтор после неудачной загрузки: тот же ключ уже активирован — второе место в Polar не занимаем
+            again = EDITION != "pro" and license.status(DATA_DIR)["licensed"] and bool(stored) and stored == key
+            # Pro: тот же ключ уже на этом компьютере (срок без проверки вышел) — сначала спрашиваем Polar,
+            # новая активация занимала бы второе место из двух
+            if EDITION == "pro" and not again and stored and stored == key:
+                again = license.validate(DATA_DIR, requests.post) == "valid"
+            if not again:
+                try:
+                    license.activate(key, DATA_DIR, requests.post)
+                except license.LicenseError as e:
+                    raise AppError(str(e))
+            if EDITION == "pro":
+                return self.send_json({"ok": True})
+            return self.send_json({"job": start_job("pro", job_install_pro)["id"]})
+        if seg == ["pro", "deactivate"] and m == "POST":
+            try:
+                license.deactivate(DATA_DIR, requests.post)
+            except license.LicenseError as e:
+                raise AppError(str(e))
+            return self.send_json({"ok": True})
         if seg == ["config"] and m == "GET":
             return self.send_json({"library": str(Path(CFG["library"]).expanduser()), "libraryMissing": library_missing(),
                                    "moveUrl": CFG["move_url"],
@@ -4513,6 +4576,42 @@ def make_server():
     srv.daemon_threads = True
     start_mine_scan()                     # свои барабанные клипы для генератора — в фоне, с первой секунды
     return srv, f"http://127.0.0.1:{PORT}"
+
+
+_RECHECK = {"at": 0.0, "busy": False}
+_RECHECK_LOCK = threading.Lock()
+
+
+def pro_recheck(sync=False, now=None, force=False):
+    """Pro: спросить Polar про сохранённый ключ (продлевает срок без сети). В тестах — нет (как отправка отчётов).
+    Раз в час после настоящего ответа; без сети — повтор через 5 минут; force (кнопка «Check again») — без ожидания."""
+    if EDITION != "pro" or os.environ.get("MOVE_MANAGER_TESTING") or not license.stored_key(DATA_DIR):
+        return False
+    now = time.time() if now is None else now
+    with _RECHECK_LOCK:
+        if _RECHECK["busy"] or (not force and now - _RECHECK["at"] < 3600):
+            return False
+        _RECHECK["busy"] = True
+
+    def post(url, json=None, timeout=None):
+        return requests.post(url, json=json, timeout=min(timeout or 5, 5))     # окно не ждёт дольше 5 с
+
+    def run():
+        res = "offline"
+        try:
+            res = license.validate(DATA_DIR, post)
+        except Exception:  # noqa: BLE001  — проверка не должна ронять программу
+            pass
+        finally:
+            with _RECHECK_LOCK:
+                # час отсчитываем только от настоящего ответа Polar; без сети — повтор через 5 минут
+                _RECHECK["at"] = now if res in ("valid", "revoked") else now - 3600 + 300
+                _RECHECK["busy"] = False
+    if sync:
+        run()
+    else:
+        threading.Thread(target=run, daemon=True).start()
+    return True
 
 
 def main():

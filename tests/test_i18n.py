@@ -35,9 +35,9 @@ def translate(strings, lang="ru"):
 
 def server_messages():
     """Неизменные тексты ошибок сервера (не f-строки)."""
-    src = (ROOT / "app.py").read_text("utf-8")
+    src = (ROOT / "app.py").read_text("utf-8") + (ROOT / "license.py").read_text("utf-8")
     out = set()
-    for m in re.finditer(r'(?:AppError|CellBusy|SshError|MoveOffline)\("((?:[^"\\]|\\.)*)"\)', src):
+    for m in re.finditer(r'(?:AppError|CellBusy|SshError|MoveOffline|LicenseError)\("((?:[^"\\]|\\.)*)"\)', src):
         out.add(m.group(1).replace('\\"', '"'))
     out.discard("Tests must not reach a real Move over HTTP")
     out.discard("Tests must not reach a real Move over SSH")
@@ -62,6 +62,16 @@ class Translate(unittest.TestCase):
                   "Report a problem", "Default input", "Save .mid", "Load .mid", "Generate…",
                   "Delete clip", "Swing", "Ghosts", "Euclid", "½ time: off", "½ time: kick + snare"]
         self.assertEqual(translate(labels), labels)
+
+    def test_pro_feature_list_translated_by_paragraph(self):
+        html = (I18N.parent / "index.html").read_text(encoding="utf-8")
+        line = next(l for l in html.splitlines() if l.startswith("const PRO_FEATURES = "))
+        m = re.match(r'const PRO_FEATURES = (".*");', line)
+        self.assertTrue(m)
+        msg = "KRJUK Move Manager Pro\n\n" + json.loads(m.group(1))
+        got = translate([msg])[0]
+        for para in got.split("\n\n"):
+            self.assertRegex(para, CYR) if para != "KRJUK Move Manager Pro" else None
 
     def test_panel_and_generator_controls_are_russian(self):
         got = translate(["Description", "Notes", "To computer →", "← To Move", "Open", "Copy to computer →", "Tracks", "Clips",

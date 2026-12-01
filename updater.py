@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 REPO = "KrjukA/MoveManager"
+PRO_REPO = "KrjukA/MoveManager-Pro-releases"       # открытый репозиторий только с релизами Pro
 API_URL = f"https://api.github.com/repos/{REPO}/releases/latest"
 PAGE_URL = f"https://github.com/{REPO}/releases/latest"
 
@@ -76,8 +77,14 @@ def clean_notes(body):
     return re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip()
 
 
-def fetch_latest(get, current, suffix):
-    r = get(API_URL, timeout=6, headers={"Accept": "application/vnd.github+json",
+def same_major(latest, current):
+    """Первая цифра версии совпадает (2.4 и 2.0 — да, 3.0 и 2.9 — нет)."""
+    a, b = vtuple(latest), vtuple(current)
+    return bool(a) and bool(b) and a[0] == b[0]
+
+
+def fetch_latest(get, current, suffix, repo=REPO):
+    r = get(f"https://api.github.com/repos/{repo}/releases/latest", timeout=6, headers={"Accept": "application/vnd.github+json",
                                          "User-Agent": f"KRJUK-Move-Manager/{current}"})
     if r.status_code != 200:
         raise OSError(f"GitHub answered {r.status_code}")
@@ -105,7 +112,9 @@ def find_new(extracted, platform):
     return found[0] if found else None
 
 
-def mac_script(old, new, pid):
+def mac_script(old, new, pid, dest=None):
+    if dest and str(dest) != str(old):
+        return _mac_script_dest(old, new, pid, dest)
     o, n, b = shlex.quote(str(old)), shlex.quote(str(new)), shlex.quote(str(old) + ".old-update")
     return f"""#!/bin/sh
 # KRJUK Move Manager: replace the app with the new version after it quits
@@ -121,10 +130,71 @@ case "$0" in *KRJUK-update-install.sh) rm -f "$0";; esac
 """
 
 
-def win_script(old, new, pid):
-    for p in (old, new):
+def _mac_script_dest(old, new, pid, dest):
+    """Новое приложение встаёт под другим именем (dest), старое откладывается и удаляется после успеха;
+    при ошибке старое возвращается на место и открывается оно."""
+    o, n, d = shlex.quote(str(old)), shlex.quote(str(new)), shlex.quote(str(dest))
+    b = shlex.quote(str(old) + ".old-update")
+    return f"""#!/bin/sh
+# KRJUK Move Manager: install the new app under a new name, then remove the old one
+i=0
+while kill -0 {int(pid)} 2>/dev/null && [ $i -lt 100 ]; do sleep 0.3; i=$((i+1)); done
+rm -rf {b}
+target={o}
+if mv {o} {b}; then
+  rm -rf {d}
+  if mv {n} {d}; then rm -rf {b}; target={d}; else mv {b} {o}; fi
+fi
+xattr -dr com.apple.quarantine "$target" 2>/dev/null
+open "$target"
+case "$0" in *KRJUK-update-install.sh) rm -f "$0";; esac
+"""
+
+
+def _win_script_dest(old, new, pid, dest):
+    bak = f"{old}.old-update"
+    return f"""@echo off
+rem KRJUK Move Manager: install the new app under a new name, then remove the old one
+set n=0
+:wait
+tasklist /FI "PID eq {int(pid)}" 2>nul | find "{int(pid)}" >nul
+if not errorlevel 1 (
+  set /a n+=1
+  if %n% gtr 60 goto run
+  timeout /t 1 /nobreak >nul
+  goto wait
+)
+set n=0
+:swap
+del /f /q "{bak}" >nul 2>&1
+move /y "{old}" "{bak}" >nul 2>&1
+if errorlevel 1 (
+  set /a n+=1
+  if %n% gtr 20 goto run
+  timeout /t 1 /nobreak >nul
+  goto swap
+)
+move /y "{new}" "{dest}" >nul 2>&1
+if errorlevel 1 (
+  move /y "{bak}" "{old}" >nul 2>&1
+  goto run
+)
+del /f /q "{bak}" >nul 2>&1
+start "" "{dest}"
+del "%~f0"
+exit /b
+:run
+start "" "{old}"
+del "%~f0"
+"""
+
+
+def win_script(old, new, pid, dest=None):
+    for p in (old, new, dest or ""):
         if any(c in str(p) for c in '%"^&|<>!'):
             raise ValueError("unsafe path")
+    if dest and str(dest) != str(old):
+        return _win_script_dest(old, new, pid, dest)
     return f"""@echo off
 rem KRJUK Move Manager: replace the app with the new version after it quits
 set n=0
