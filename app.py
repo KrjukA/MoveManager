@@ -75,7 +75,7 @@ def backups_dir():
 PORT = int(os.environ.get("MOVE_MANAGER_PORT", "8765"))
 LOCK = threading.RLock()
 STARTED = time.time()
-BUILD = "68"          # номер сборки: виден в шапке программы и в журнале экспорта
+BUILD = "69"          # номер сборки: виден в шапке программы и в журнале экспорта
 VERSION = "1.7.3"     # версия для друзей (релиз v1.7.3); в свойствах Mac-приложения и в отчёте
 RENDER_LOCK = threading.Lock()
 AUDIO_EXTS = {".wav", ".mp3", ".webm", ".m4a", ".mp4", ".ogg"}
@@ -123,11 +123,28 @@ def write_json(path, obj):
     # своё имя временного файла у каждого потока: два чтения списка проектов одновременно
     # писали один meta.json.tmp, и второе падало (сборка 65, отчёт друга)
     tmp = path.with_name(f"{path.name}.{os.getpid()}-{threading.get_ident()}.tmp")
+    text = json.dumps(obj, ensure_ascii=False, indent=2)
     try:
-        tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=2), "utf-8")
-        tmp.replace(path)
+        tmp.write_text(text, "utf-8")
+        _replace_locked(tmp, path, text)
     finally:
         tmp.unlink(missing_ok=True)
+
+
+def _replace_locked(tmp, path, text):
+    """Замена файла, который ненадолго держит другая программа (сборка 69, отчёт друга: Windows, папка в Dropbox —
+    «[WinError 5] Acceso denegado»). Ждём до ~3 с; не отпустило — пишем прямо в файл, без временного."""
+    for i in range(12):
+        try:
+            tmp.replace(path)
+            return
+        except PermissionError as e:
+            err = e
+            time.sleep(0.05 * (i + 1))
+    try:
+        path.write_text(text, "utf-8")
+    except OSError:
+        raise err
 
 
 # ───────────────────────── ошибки ─────────────────────────
@@ -2401,15 +2418,23 @@ def render_into(oid, d, stage):
         MOVE.render(oid, fmt, tmp_a, prog, getattr(stage, "cancelled", None))
         clear_audio(d)
         shutil.move(str(tmp_a), d / f"{d.name}.{fmt}")
-        update_meta(d, audioSource="Move export", audioError=None)
+        _note_meta(d, audioSource="Move export", audioError=None)
         return None
     except (AppError, MoveOffline) as e:
         msg = str(e) or "Move is unreachable"
-        update_meta(d, audioError=msg)
+        _note_meta(d, audioError=msg)
         return msg
     finally:
         stage(label, None, cancellable=False)
         tmp_a.unlink(missing_ok=True)
+
+
+def _note_meta(d, **fields):
+    """Пометка о звуке в meta.json — не важнее самого переноса: не записалась — перенос не обрывается (сборка 69)."""
+    try:
+        update_meta(d, **fields)
+    except OSError:
+        pass
 
 
 def lib_folder_from(root, oid):
