@@ -322,7 +322,7 @@ header button#updBtn[hidden]{display:none}
 #themeBtn[data-to="dark"]::before{background:#262624;border:1px solid #5a5a55}
 #monBtn::before{background:var(--faint)}#monBtn.on::before{background:var(--accent)}
 #monInput{max-width:150px;text-overflow:ellipsis}
-.addwrap{position:relative;display:inline-flex}
+.addwrap{position:relative;display:inline-flex}.addwrap[hidden]{display:none}   /* сборка 71: «+» только в Projects */
 #addMenuBtn{min-width:30px;font-weight:600}
 .menu{position:fixed;z-index:30;display:flex;flex-direction:column;min-width:220px;padding:4px;background:var(--bg);border:1px solid var(--line2);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .menu[hidden]{display:none}
@@ -363,7 +363,7 @@ header button#updBtn[hidden]{display:none}
   <section class="pane">
     <div class="pane-head"><h2 id="moveTitle">Move</h2><span class="count" id="moveCount"></span><div class="spacer"></div>
 </div>
-    <div class="pbar" data-panel="L" hidden><button class="ghost" data-act="up" title="Up one folder. Drop a file here to put it one level up">↑</button><span class="crumb"></span><input type="search" data-act="q" placeholder="Search" aria-label="Search"><label class="chk" data-only="move" style="margin:0" title="Show only files no project, preset or Schwung slot uses"><input type="checkbox" data-act="unused"> Unused</label><button class="ghost" data-act="newfolder" title="Create a folder here">+ Folder</button><button class="ghost" data-act="upload" data-only="move" title="Upload files from this computer into this folder on Move (or drag them here from Finder)" aria-label="Upload">⤒</button><button data-act="choose" data-only="pc" title="Pick a folder on this computer">Choose…</button><button class="ghost" data-act="reload" title="Read again">↻</button></div>
+    <div class="pbar" data-panel="L" hidden><button class="ghost" data-act="up" title="Up one folder. Drop a file here to put it one level up">↑</button><span class="crumb"></span><input type="search" data-act="q" placeholder="Search" aria-label="Search"><button class="ghost" data-act="newfolder" title="Create a folder here">+ Folder</button><button class="ghost" data-act="upload" data-only="move" title="Upload files from this computer into this folder on Move (or drag them here from Finder)" aria-label="Upload">⤒</button><button data-act="choose" data-only="pc" title="Pick a folder on this computer">Choose…</button><button class="ghost" data-act="reload" title="Read again">↻</button></div>
     <div id="moveBanner"></div>
     <div class="grid" id="moveGrid" data-side="move"></div>
   </section>
@@ -375,7 +375,7 @@ header button#updBtn[hidden]{display:none}
           <button id="importBtn" role="menuitem" title="Add .ablbundle projects that are already on this computer">Add projects (.ablbundle)…</button>
           <button id="chooseFolder" role="menuitem" title="Pick which folder on this computer holds your Move projects">Choose library folder…</button>
         </span></span></div>
-    <div class="pbar" data-panel="R" hidden><button class="ghost" data-act="up" title="Up one folder. Drop a file here to put it one level up">↑</button><span class="crumb"></span><input type="search" data-act="q" placeholder="Search" aria-label="Search"><label class="chk" data-only="move" style="margin:0" title="Show only files no project, preset or Schwung slot uses"><input type="checkbox" data-act="unused"> Unused</label><button class="ghost" data-act="newfolder" title="Create a folder here">+ Folder</button><button class="ghost" data-act="upload" data-only="move" title="Upload files from this computer into this folder on Move (or drag them here from Finder)" aria-label="Upload">⤒</button><button data-act="choose" data-only="pc" title="Pick a folder on this computer">Choose…</button><button class="ghost" data-act="reload" title="Read again">↻</button></div>
+    <div class="pbar" data-panel="R" hidden><button class="ghost" data-act="up" title="Up one folder. Drop a file here to put it one level up">↑</button><span class="crumb"></span><input type="search" data-act="q" placeholder="Search" aria-label="Search"><button class="ghost" data-act="newfolder" title="Create a folder here">+ Folder</button><button class="ghost" data-act="upload" data-only="move" title="Upload files from this computer into this folder on Move (or drag them here from Finder)" aria-label="Upload">⤒</button><button data-act="choose" data-only="pc" title="Pick a folder on this computer">Choose…</button><button class="ghost" data-act="reload" title="Read again">↻</button></div>
     <div class="grid" id="libGrid" data-side="lib"></div>
   </section>
   <aside id="insp"></aside>
@@ -1968,7 +1968,7 @@ function cmdInspector(){
   const key = "pc:"+pk.path; if(el.dataset.key===key && el.innerHTML) return; el.dataset.key = key;
   const f = pk.type==="file" ? S.P.R.pc.data?.files.find(x => x.name===pcName(pk.path)) : null;
   el.innerHTML = `
-    <div class="where">on this computer · ${esc(pcDir(pk.path))}</div>
+    <div class="where">on this computer</div>
     <div class="ulname" data-ren="1" title="Double-click to rename">${pk.type==="folder"?"▸ ":""}${esc(pcName(pk.path))}</div>
     ${f ? `<div class="facts"><span class="fact">${ulSize(f.size)}</span></div>` : ""}
     ${pk.type==="file" && UL_AUDIO.test(pk.path) ? `<canvas class="wave" data-wave="${esc("pc:"+pk.path)}" title="Click to jump to this place" hidden></canvas>` : ""}
@@ -2004,7 +2004,7 @@ function ulInspector(rel){
   const KIND = {project:"project", preset:"preset", schwung:"Schwung"};
   const pcOk = S.P.R.kind==="pc" && S.P.R.pc.data;
   el.innerHTML = `
-    <div class="where">on Move · ${esc(here)}</div>
+    <div class="where">on Move</div>
     <div class="ulname" data-ren="1" title="Double-click to rename">${esc(base)}</div>
     <div class="facts"><span class="fact">${ulSize(f.size)}</span></div>
     ${UL_AUDIO.test(base) ? `<canvas class="wave" data-wave="${esc("ul:"+f.rel)}" title="Click to jump to this place" hidden></canvas>` : ""}
@@ -2027,7 +2027,7 @@ function ulFolderInspector(rel){
   const projects = new Set(inside.flatMap(f => ulProjects(f)));
   const pcOk = S.P.R.kind==="pc" && S.P.R.pc.data;
   el.innerHTML = `
-    <div class="where">on Move · ${esc(ulDir(rel))}</div>
+    <div class="where">on Move</div>
     <div class="ulname" data-ren="1" title="Double-click to rename">▸ ${esc(ulBase(rel))}</div>
     <div class="facts"><span class="fact">${inside.length} files</span><span class="fact">${used} used</span>${projects.size?`<span class="fact">${projects.size} project${projects.size>1?"s":""}</span>`:""}</div>
     <div class="acts"><button id="ulFOpen">Open</button>${pcOk ? `<button class="primary" id="toPc" title="Copy into the folder open on the right">Copy to computer →</button>` : ""}
@@ -2226,7 +2226,7 @@ for(const bar of document.querySelectorAll(".pbar")){
     if(a==="choose"){ try{ const r = await api("POST", "/api/fs/choose"); if(r.chosen) pcLoad(r.path); }catch(err){ fail(err); } }
   });
   bar.querySelector("[data-act=q]").addEventListener("input", e => { S.P[k].q = e.target.value; render(); });
-  bar.querySelector("[data-act=unused]").addEventListener("change", e => { S.P[k].unused = e.target.checked; render(); });
+  bar.querySelector("[data-act=unused]")?.addEventListener("change", e => { S.P[k].unused = e.target.checked; render(); });
 }
 $("#ulFile").onchange = e => ulUpload(e.target.files, pdir(S.uploadPanel||"L"));
 /* панели: выбор, открытие, перетаскивание */
@@ -2618,8 +2618,8 @@ try{ localStorage.removeItem("mm-view"); }catch(e){}   // программа в�
 try{   // …кроме перезагрузки после смены языка
   const back = JSON.parse(sessionStorage.getItem("mm-return") || "null"); sessionStorage.removeItem("mm-return");
   if(back){
-    if(back.L) Object.assign(S.P.L, {dir:back.L.dir||{}, q:back.L.q||"", unused:!!back.L.unused});
-    if(back.R){ Object.assign(S.P.R, {dir:back.R.dir||{}, q:back.R.q||"", unused:!!back.R.unused}); S.P.R.pc.want = back.R.pcPath || ""; }
+    if(back.L) Object.assign(S.P.L, {dir:back.L.dir||{}, q:back.L.q||"", unused:false});
+    if(back.R){ Object.assign(S.P.R, {dir:back.R.dir||{}, q:back.R.q||"", unused:false}); S.P.R.pc.want = back.R.pcPath || ""; }
     if(back.view && back.view!==S.view) setView(back.view);
     if(back.R?.kind && back.R.kind!==S.P.R.kind && isCmd()) setRKind(back.R.kind); else if(back.R?.kind) S.P.R.kind = back.R.kind;
     if(back.pick){ S.pick = back.pick; S.picks = back.picks || [back.pick]; }
