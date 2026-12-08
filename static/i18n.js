@@ -293,7 +293,7 @@ exact: {
   "Choose a folder in the File Explorer window…": "Выберите папку в окне Проводника…",
   "Upload files from this computer into this folder on Move (or drag them here from File Explorer)": "Загрузить файлы с этого компьютера в эту папку на Move (или перетащите их сюда из Проводника)",
   "Empty folder. Drag files here from the other panel or from File Explorer.": "Пустая папка. Перетащите сюда файлы из другой панели или из Проводника.",
-  "Show in Finder": "Показать в Finder", "Move to the Trash — you can restore it from there": "Переместить в Корзину — оттуда можно вернуть",
+  "Turn on pad control to change the colour on Move.": "Включите управление пэдами, чтобы менять цвет на Move.", "No colour": "Без цвета", "Color": "Цвет", "Unknown pad colour": "Неизвестный цвет", "Turn on pad control to change the colour on Move": "Включите управление пэдами, чтобы менять цвет на Move", "Project colour": "Цвет проекта", "Show in Finder": "Показать в Finder", "Move to the Trash — you can restore it from there": "Переместить в Корзину — оттуда можно вернуть",
   "This folder can't be deleted here": "Эту папку здесь удалить нельзя", "Couldn't move it to the Recycle Bin": "Не удалось переместить в Корзину", "Delete": "Удалить", "Group": "Группа", "Description": "Описание", "Notes": "Заметки",
   "Tracks": "Треки", "Clips": "Клипы", "History": "История", "Apply changes": "Применить", "Reset": "Сбросить", "Restore": "Вернуть", "Add loops…": "Добавить Loops…", "Export from Move": "Экспорт с Move", "Record input": "Записать вход",
   "● Record input": "● Записать вход", "File…": "Файл…", "Sound": "Звук", "Project": "Проект", "Open": "Открыть",
@@ -310,6 +310,7 @@ exact: {
   "Empty folder. Drag files here from the other panel or from Finder.": "Пустая папка. Перетащите сюда файлы из другой панели или из Finder."
 },
 patterns: [
+  [/^Colour (\d+)$/, "Цвет $1"],
   [/^Update to (\S+)$/, "Обновить до $1"],
   [/^Version (\S+) is available$/, "Вышла версия $1"],
   [/^You have (\S+)\.$/, "У вас $1."],

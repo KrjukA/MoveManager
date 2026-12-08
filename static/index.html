@@ -85,6 +85,8 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 330
 .tile.multi{outline:2px dashed var(--pick);outline-offset:1px}
 .tile.dragging{opacity:.35}
 .tile .top{display:flex;align-items:center;gap:6px}
+.tile.colored{border-top:3px solid var(--pc)}   /* сборка 70: свой цвет проекта на компьютере */
+.swatches{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.swatches button{width:20px;height:20px;min-height:0;padding:0;border-radius:4px;border:1px solid var(--line2);background:var(--sw)}.swatches button.on{outline:2px solid var(--text);outline-offset:1px}.swatches button.none{background:none;font-size:11px;line-height:1;color:var(--dim)}
 .keyb{font:500 11px var(--mono);padding:1px 5px;border-radius:2px;color:#111}
 .keyb.none{background:var(--panel2);color:var(--faint)}
 .tile .bpm{font:11px var(--mono);color:var(--dim);margin-left:auto}
@@ -609,7 +611,8 @@ function tileHTML(side, it, pad){
   const job = S.jobs[side+":"+it.id];
   const roles = (info?.tracks||[]).map(t => `<span class="role" style="${trackChip(t)}" title="${esc(t.name)}">${esc(ROLE_SHORT[t.role]||"—")}</span>`).join("");
   const onOther = side==="move" ? S.lib.items.some(x => x.sourceId===it.id || x.name===it.name) : false;
-  const pc = pad && PAD_COLORS[it.color] ? ` style="--pc:rgb(${PAD_COLORS[it.color]})"` : "";
+  const pc = (pad || side==="lib") && PAD_COLORS[it.color] ? ` style="--pc:rgb(${PAD_COLORS[it.color]})"` : "";
+  if(side==="lib" && PAD_COLORS[it.color]) cls.push("colored");
   return `<div class="${cls.join(" ")}" draggable="true" data-side="${side}" data-id="${esc(it.id)}"${side==="lib"?` data-group="${esc(it.group||"")}"`:""}${pad?` data-slot="${it.slot}"`:""}${pc} tabindex="0">
     <div class="top">${cam ? `<span class="keyb" style="background:${camColor(cam)}" title="${cam.approx?"Approximate: from the scale's note set":"Camelot code"}">${cam.code}${cam.approx?"≈":""}</span>` : `<span class="keyb none">—</span>`}
       ${(it.schwung || info?.schwung) ? `<span class="swb" title="Uses Schwung${side==="lib" && it.schwung ? " · Schwung state saved with the project" : ""}">S</span>` : ""}<span class="bpm">${info?.tempo ? Math.round(info.tempo*10)/10+(pad||side==="lib"?"":" bpm") : ""}</span></div>
@@ -1297,6 +1300,7 @@ function renderInspectorNow(){
     </div>
     ${soundHTML(side, it)}
     ${side==="lib" ? `<h3>Group</h3><select id="groupSel" aria-label="Project group"><option value="">Ungrouped</option>${libGroups().map(g=>`<option value="${esc(g)}" translate="no" ${g===(it.group||"")?"selected":""}>${esc(g)}</option>`).join("")}<option value="__new__">New group…</option></select>` : ""}
+    ${colorHTML(side, it)}
     ${side==="move" ? `<div class="warnline">Leave this project on Move before sending changes — Move saves the open project on its own and would overwrite them.</div>` : ""}
     ${side==="move" ? `<div class="hint">Drag the pad onto another pad to move the project; hold ⌥ Option (Alt on Windows) while dropping to make a copy.</div>` : ""}
     ${tracks.length ? `<div class="acts" style="margin-top:6px"><button id="applyOrder" class="${changed?"applyon":""}" title="Save the changes (tracks, key, tempo) into the project" ${changed?"":"disabled"}>Apply changes</button><button class="ghost" id="resetOrder" ${changed?"":"hidden"}>Reset</button><span class="unsaved" id="unsaved" ${changed?"":"hidden"}>Not saved yet</span></div>
@@ -1374,6 +1378,19 @@ async function renderLib(id){
   status(`Move is exporting audio for "${it.name}"…`);
   try{ await runJob("lib:"+id, () => api("POST", `/api/library/${encodeURIComponent(id)}/render`)); stopIfPlaying(id); await loadLib(); status("Project audio updated"); }
   catch(e){ fail(e); await loadLib(); }
+}
+/* сборка 70: цвет проекта (пэда) из палитры Move — на Move пишется по SSH, на компьютере хранится в meta.json */
+function colorHTML(side, it){
+  if(side==="move" && !padMode()) return `<h3>Color</h3><div class="hint">Turn on pad control to change the colour on Move.</div>`;
+  const cur = it.color;
+  return `<h3>Color</h3><div class="swatches" role="group" aria-label="Project colour">${Object.keys(PAD_COLORS).map(n => `<button data-padcolor="${n}" class="${+n===cur?"on":""}" style="--sw:rgb(${PAD_COLORS[n]})" title="Colour ${n}" aria-label="Colour ${n}"></button>`).join("")}${side==="lib" && cur ? `<button data-padcolor="0" class="none" title="No colour" aria-label="No colour">✕</button>` : ""}</div>`;
+}
+async function setColor(side, id, n){
+  const color = n ? n : null;
+  try{
+    if(side==="move"){ await api("PATCH", `/api/move/sets/${id}`, {color}); await loadMove(); }
+    else { await api("PATCH", `/api/library/${encodeURIComponent(id)}`, {color}); await loadLib(); }
+  }catch(e){ fail(e); }
 }
 async function setGroup(id, group){
   try{ await api("PATCH", `/api/library/${encodeURIComponent(id)}`, {group}); if(group && S.collapsed[group]){ delete S.collapsed[group]; saveGroups(); } await loadLib(); }
@@ -2348,6 +2365,7 @@ insp.addEventListener("click", async e => {
   if(t.dataset.up!==undefined) return moveTrack(+t.dataset.up, +t.dataset.up-1);
   if(t.dataset.down!==undefined) return moveTrack(+t.dataset.down, +t.dataset.down+1);
   if(t.dataset.go) return select(t.dataset.go, t.dataset.goid);
+  if(t.dataset.padcolor!==undefined) return setColor(side, id, +t.dataset.padcolor);
   if(t.id==="actPull") return pull(id);
   if(t.id==="actPush") return push(id);
   if(t.id==="applyOrder") return applyOrder();

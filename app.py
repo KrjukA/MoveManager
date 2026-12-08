@@ -75,7 +75,7 @@ def backups_dir():
 PORT = int(os.environ.get("MOVE_MANAGER_PORT", "8765"))
 LOCK = threading.RLock()
 STARTED = time.time()
-BUILD = "69"          # номер сборки: виден в шапке программы и в журнале экспорта
+BUILD = "70"          # номер сборки: виден в шапке программы и в журнале экспорта
 VERSION = "1.7.3"     # версия для друзей (релиз v1.7.3); в свойствах Mac-приложения и в отчёте
 RENDER_LOCK = threading.Lock()
 AUDIO_EXTS = {".wav", ".mp3", ".webm", ".m4a", ".mp4", ".ogg"}
@@ -1129,6 +1129,28 @@ def ssh_set_slots(pairs):
         ssh_run(" && ".join(cmds) + "; " + REFRESH)
 
 
+PAD_COLOR_MAX = 25      # палитра пэдов Move (PAD_COLORS в index.html): номера 1..25
+
+
+def pad_color(v):
+    """Номер цвета из запроса: 1..25 или None (снять цвет). Иное — ошибка (сборка 70)."""
+    if v is None or v == "":
+        return None
+    if isinstance(v, bool) or not isinstance(v, int) or not 1 <= v <= PAD_COLOR_MAX:
+        raise AppError("Unknown pad colour")
+    return v
+
+
+def ssh_set_color(oid, color):
+    """Цвет проекта на Move — атрибут user.song-color папки сета, как номер пэда (сборка 70)."""
+    if not ssh_enabled():
+        raise AppError("Turn on pad control to change the colour on Move")
+    color = pad_color(color)
+    if color is None:
+        raise AppError("Unknown pad colour")
+    ssh_run(f"setfattr -n user.song-color -v {color} {set_dir(oid)}; " + REFRESH)
+
+
 def _schwung_dir(oid):
     if not UUID_RE.fullmatch(oid or ""):
         raise AppError("Invalid identifier")
@@ -2021,6 +2043,7 @@ def lib_item(d):
         "audioSource": meta.get("audioSource"),
         "audioError": meta.get("audioError"),
         "group": meta.get("group") or "",
+        "color": meta.get("color"),
         "schwung": lib_schwung(d, meta),
         "size": bundle.stat().st_size,
         "info": meta.get("info"),
@@ -2490,6 +2513,13 @@ def job_pull(oid, with_audio, group=None, mode=None):
         })
         if group is not None:
             meta["group"] = str(group)[:80]
+        if ssh_enabled():                    # сборка 70: цвет пэда переезжает вместе с проектом
+            try:
+                c = (ssh_slots().get(oid) or {}).get("color")
+                if c and 1 <= c <= PAD_COLOR_MAX:
+                    meta["color"] = c
+            except (AppError, MoveOffline):
+                pass
         schwung = False
         if ssh_enabled():                    # состояние Schwung хранится на Move отдельно от сета
             stage("Copying Schwung state")
@@ -2586,6 +2616,12 @@ def job_push(folder, slot=None, replace_id=None):
             if int(slot) not in taken:
                 ssh_set_slots([(created[0], slot)])
                 placed = int(slot)
+        color = read_json(d / "meta.json", {}).get("color")
+        if color and ssh_enabled() and len(created) == 1:     # сборка 70: свой цвет проекта — на пэд
+            try:
+                ssh_set_color(created[0], color)
+            except AppError:
+                pass
         schwung = None
         state = d / SCHWUNG_FILE
         if state.exists():
@@ -4391,7 +4427,11 @@ class Handler(BaseHTTPRequestHandler):
                 save_config()
                 return self.send_json({"ok": True})
             if act is None and m == "PATCH":
-                MOVE.rename(oid, safe_name(self.body().get("name"), local=False))
+                b = self.body()
+                if "color" in b:                         # сборка 70: цвет пэда
+                    ssh_set_color(oid, b["color"])
+                if "name" in b:
+                    MOVE.rename(oid, safe_name(b.get("name"), local=False))
                 return self.send_json({"ok": True})
             if act is None and m == "DELETE":
                 def fn(stage):                               # задача: скачивание копии бывает долгим
@@ -4494,6 +4534,14 @@ class Handler(BaseHTTPRequestHandler):
                 b = self.body()
                 d = lib_dir(folder)
                 fields = {k: str(b[k]) for k in ("description", "notes", "group") if k in b}
+                if "color" in b:                         # сборка 70: цвет проекта, None — снять
+                    color = pad_color(b["color"])
+                    if color is None:
+                        meta = read_json(d / "meta.json", {})
+                        meta.pop("color", None)
+                        write_json(d / "meta.json", meta)
+                    else:
+                        fields["color"] = color
                 if fields:
                     update_meta(d, **fields)
                 new = rename_library(folder, b["name"]) if "name" in b else folder
