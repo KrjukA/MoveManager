@@ -108,6 +108,15 @@ h2{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.015em;margin:10px 0 14px;fo
 .dlc .btn{justify-content:center}
 .tag{font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);min-height:16px}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+/* Pro 2.0 */
+.proband{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-12px 0 36px}
+.protag{font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--on-accent);background:var(--accent);border-radius:4px;padding:3px 8px}
+.pro2{display:grid;grid-template-columns:302px 1fr;gap:28px;align-items:start}
+.pro2 .stack .note{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 22px;color:var(--dim);font-size:14px}
+.pro2 .stack .note b{color:var(--text);font-weight:500;display:block;margin-bottom:6px}
+.prodl{margin-top:36px}
+.pro2 .stack .shot img{width:326px;max-width:100%}
+@media (max-width:820px){.pro2{grid-template-columns:1fr}}
 .step{border-left:2px solid var(--line2);padding:2px 0 2px 16px;color:var(--dim);font-size:14px}
 .step b{display:block;color:var(--text);font-weight:500;margin-bottom:4px}
 pre.cmd{margin:10px 0 0;overflow-x:auto;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
@@ -147,7 +156,7 @@ footer a{color:var(--dim)}
 <header>
   <div class="wrap">
     <a class="logo" href="#top"><img src="assets/logo.png" alt="KRJUK">Move Manager</a>
-    <nav><a href="#video">Video</a><a href="#screens">Screens</a><a href="#features">Features</a><a href="#download">Download</a></nav>
+    <nav><a href="#video">Video</a><a href="#screens">Screens</a><a href="#features">Features</a><a href="#download">Download</a><a href="#pro">Pro</a></nav>
     <div class="spacer"></div>
     <button class="hb" id="theme" type="button" title="Switch theme">Light</button>
     <a class="hb gh" href="https://github.com/KrjukA/MoveManager">GitHub</a>
@@ -268,6 +277,41 @@ footer a{color:var(--dim)}
     </div>
   </section>
 
+  <section id="pro">
+    <div class="wrap">
+      <div class="mono">Pro</div>
+      <h2>KRJUK Move Manager Pro 2.0.</h2>
+      <p class="sub">Everything from the free app, plus tools to make sounds and kits for Move. Pro opens with a key; without one it works like the free version.</p>
+      <div class="proband"><span class="protag">New</span><a class="btn primary" id="proBuy" href="https://buy.polar.sh/polar_cl_dkglfmLlBTxNy5LoRYm3j6g9ymsH6FfvSRslP19aIIc" target="_blank" rel="noopener">Buy Pro</a><a class="btn" href="#prodl">Download Pro</a></div>
+      <div class="shots">
+        <figure class="shot"><img data-shot="pro-editor" alt="Sample editor with a drum break cut into slices on the hits" width="2800" height="660" loading="lazy">
+          <figcaption><b>Sample editor.</b> Trim, fades, normalize, filters, loop brackets on a beat grid. Slice a break on its hits and turn it into a Drum Rack kit on Move.</figcaption></figure>
+        <div class="pro2">
+          <figure class="shot tall"><img data-shot="pro-presetgen" alt="Drift preset generator: instrument, type and sound settings" width="604" height="960" loading="lazy">
+            <figcaption><b>Preset generator.</b> New Drift presets learned from real ones — bass, pads, leads, keys and more, straight to Move.</figcaption></figure>
+          <div class="stack">
+            <figure class="shot"><img data-shot="pro-color" alt="Pad colour palette of Move" width="652" height="192" loading="lazy">
+              <figcaption><b>Project colour.</b> Pick the pad colour from Move's palette to sort your projects.</figcaption></figure>
+            <div class="note"><b>Drum Racks from Ableton Live</b>Drop a Drum Rack (.adg) from Live's browser or Finder — the kit is rebuilt on Move with its samples, pad by pad.</div>
+            <div class="note"><b>MIDI from Finder</b>Drop a .mid file straight onto a clip cell of a project.</div>
+            <div class="note"><b>Key change moves your notes</b>Change a project's key and the notes follow — by scale degrees or by a plain shift. Drums stay where they are.</div>
+          </div>
+        </div>
+      </div>
+      <div class="prodl" id="prodl">
+        <p class="sub" id="proSub" style="margin-bottom:20px">Download Pro, then click <b>Activate Pro</b> in the app and paste your key. Settings, Move sign-in and projects are shared with the free app.</p>
+        <div class="dl">
+          <div class="dlc" data-pos="mac-arm"><div class="tag"></div><h3>Pro · Mac · Apple chip</h3><p>M1, M2, M3, M4 and newer.</p>
+            <a class="btn primary" data-proasset="-mac-apple-silicon.zip" href="https://github.com/KrjukA/MoveManager-Pro-releases/releases/latest">Download</a></div>
+          <div class="dlc" data-pos="mac-intel"><div class="tag"></div><h3>Pro · Mac · Intel</h3><p>Apple menu → About This Mac shows “Processor: Intel”.</p>
+            <a class="btn primary" data-proasset="-mac-intel.zip" href="https://github.com/KrjukA/MoveManager-Pro-releases/releases/latest">Download</a></div>
+          <div class="dlc" data-pos="win"><div class="tag"></div><h3>Pro · Windows</h3><p>Windows 10 and 11.</p>
+            <a class="btn primary" data-proasset="-windows.zip" href="https://github.com/KrjukA/MoveManager-Pro-releases/releases/latest">Download</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="support">
     <div class="wrap">
       <div class="support">
@@ -346,6 +390,23 @@ footer a{color:var(--dim)}
     document.getElementById("dlSub").textContent = `Version ${v}. Pick your computer — the app is free and needs no Python or other installs.`;
     const mine = os && document.querySelector(`.dlc[data-os="${os}"] [data-asset]`);
     if(mine) document.getElementById("heroDl").href = mine.href;
+  }catch(e){}
+})();
+
+// Pro: ссылки на последнюю версию из канала релизов Pro (только архивы)
+(async function(){
+  try{
+    const r = await fetch("https://api.github.com/repos/KrjukA/MoveManager-Pro-releases/releases/latest", {headers:{Accept:"application/vnd.github+json"}});
+    if(!r.ok) return;
+    const rel = await r.json(), v = String(rel.tag_name || "").replace(/^v/i, "");
+    for(const a of document.querySelectorAll("[data-proasset]")){
+      const as = (rel.assets || []).find(x => x.name.endsWith(a.dataset.proasset));
+      if(as){ a.href = as.browser_download_url; a.innerHTML = `Download <small>${(as.size/1048576).toFixed(0)} MB</small>`; }
+    }
+    const mine = document.querySelector(".dlc.mine")?.dataset.os;
+    const card = mine && document.querySelector(`.dlc[data-pos="${mine}"]`);
+    if(card){ card.classList.add("mine"); card.querySelector(".tag").textContent = "Your computer"; }
+    document.getElementById("proSub").innerHTML = `Version ${v}. Download Pro, then click <b>Activate Pro</b> in the app and paste your key. Settings, Move sign-in and projects are shared with the free app.`;
   }catch(e){}
 })();
 
