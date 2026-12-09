@@ -84,6 +84,20 @@ def fetch_latest(get, current, suffix):
     return parse_release(r.json(), current, suffix)
 
 
+# сборка 72: канал релизов Pro (открытый, только архивы) — бесплатная версия узнаёт оттуда, что вышел Pro
+PRO_API = "https://api.github.com/repos/KrjukA/MoveManager-Pro-releases/releases/latest"
+
+
+def fetch_pro(get, current):
+    """Номер последней версии Pro или None. В запросе только версия программы."""
+    r = get(PRO_API, timeout=6, headers={"Accept": "application/vnd.github+json",
+                                         "User-Agent": f"KRJUK-Move-Manager/{current}"})
+    if r.status_code != 200:
+        return None
+    v = str(r.json().get("tag_name") or "").lstrip("vV")
+    return v if vtuple(v) else None
+
+
 def install_target(frozen, platform, executable):
     """Что заменять: .app на Mac, .exe на Windows. Запуск из исходников или из «карантинной» копии — None."""
     if not frozen:

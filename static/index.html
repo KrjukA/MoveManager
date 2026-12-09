@@ -317,6 +317,7 @@ header button#updBtn{background:var(--accent);border-color:var(--accent);color:v
 header button#updBtn:hover{filter:brightness(1.1);color:var(--on-accent)}
 #updBtn::before{content:"\2191";font-size:12px;line-height:1}
 header button#updBtn[hidden]{display:none}
+header button#proBtn[hidden]{display:none}
 #themeBtn::before,#monBtn::before{content:"";width:8px;height:8px;border-radius:50%;flex:none}
 #themeBtn[data-to="light"]::before{background:#ededea;border:1px solid #cfcfca}
 #themeBtn[data-to="dark"]::before{background:#262624;border:1px solid #5a5a55}
@@ -341,6 +342,7 @@ header button#updBtn[hidden]{display:none}
 #askInput{width:100%;box-sizing:border-box;font:inherit;font-size:14px;letter-spacing:normal;text-align:left;margin-top:4px}
 .modal .err{color:var(--bad);min-height:18px;margin-top:6px;font-size:12px}
 .modal .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:8px}
+.pronews{margin:0 0 10px;padding-left:18px;color:var(--text)}.pronews li{margin:3px 0}#proNews .pronote{font-size:12px;margin:0}#proNews .row{align-items:center}#proNewsLink{margin-right:auto;color:var(--accent)}
 @media (max-width:1100px){main{grid-template-columns:1fr 1fr}aside{grid-column:1/-1;border-top:1px solid var(--line);max-height:42vh}}
 </style>
 </head>
@@ -354,6 +356,7 @@ header button#updBtn[hidden]{display:none}
   <button id="updBtn" class="hb" hidden title="A newer version is available — click to install it">Update</button>
   <button id="langBtn" class="hb" title="Language">RU</button>
   <button id="themeBtn" class="hb" title="Switch theme">Dark</button>
+  <button id="proBtn" class="hb" hidden title="What's new in KRJUK Move Manager Pro">Pro</button>
   <button id="supportBtn" class="hb" title="Support the project — opens Ko-fi in your browser">Support</button>
   <button id="reportBtn" class="hb" title="Something went wrong? Send a short report to the developer">Report</button>
   <button id="refresh" class="hb" title="Read Move and the computer folder again">Refresh</button>
@@ -392,6 +395,13 @@ header button#updBtn[hidden]{display:none}
   <input type="file" id="audioFile" accept=".wav,.mp3,.m4a,.ogg,.webm,audio/*" hidden>
 </footer>
 
+<div class="modal" id="proNews"><div class="box">
+  <h4 id="proNewsTitle">KRJUK Move Manager Pro is out</h4>
+  <p>Everything from this app, plus:</p>
+  <ul class="pronews"><li>Sample editor: trim, fades, filters; slice a break into a Drum Rack kit</li><li>Drum Racks from Ableton Live onto Move</li><li>Key change moves recorded notes: by scale degrees or by a plain shift</li><li>Drift preset generator</li></ul>
+  <p class="pronote">Pro is a separate app with a paid key. This app stays free.</p>
+  <div class="row"><a id="proNewsLink" href="https://krjuka.github.io/MoveManager/#pro" target="_blank" rel="noopener">More on the website →</a><button class="primary" id="proNewsOk">OK</button></div>
+</div></div>
 <div class="modal" id="report"><div class="box">
   <h4>Report a problem</h4>
   <p>What did you do, and what went wrong? The report goes to the developer: this text, the app version, your system and recent errors. No passwords or keys. Without internet it is saved to your Desktop.</p>
@@ -2564,6 +2574,26 @@ async function installUpdate(){
   }catch(e){ clearInterval(tick); fail(e); }
 }
 $("#updBtn").onclick = offerUpdate;
+/* сборка 72: вышла платная версия — короткое окно один раз на каждую версию Pro, потом — кнопка Pro в шапке */
+async function checkProNews(){
+  let n; try{ n = await api("GET", "/api/pro-news"); }catch(e){ return; }
+  if(!n?.version) return;
+  S.proVersion = n.version; $("#proBtn").hidden = false;
+  let seen = null; try{ seen = localStorage.getItem("mm-pro-news"); }catch(e){}
+  if(seen === n.version) return;
+  while($(".modal.on")) await new Promise(r => setTimeout(r, 1000));   // не поверх окна обновления или входа
+  showProNews();
+}
+function showProNews(){
+  const v = S.proVersion; if(!v) return;
+  $("#proNewsTitle").textContent = window.tr ? window.tr(`KRJUK Move Manager Pro ${v} is out`) : `KRJUK Move Manager Pro ${v} is out`;
+  try{ localStorage.setItem("mm-pro-news", v); }catch(e){}
+  $("#proNews").classList.add("on"); $("#proNewsOk").focus();
+}
+$("#proBtn").onclick = showProNews;
+$("#proNewsOk").onclick = () => $("#proNews").classList.remove("on");
+$("#proNews").onclick = e => { if(e.target.id === "proNews") $("#proNews").classList.remove("on"); };
+document.addEventListener("keydown", e => { if(e.key === "Escape" && $("#proNews").classList.contains("on")){ e.stopPropagation(); $("#proNews").classList.remove("on"); } }, true);
 $("#reportBtn").onclick = () => { $("#reportErr").textContent = ""; $("#autoRep").checked = S.autoReport === true; $("#report").classList.add("on"); $("#reportText").focus(); };
 $("#reportCancel").onclick = () => $("#report").classList.remove("on");
 $("#autoRep").onchange = e => setAutoReport(e.target.checked);
@@ -2613,7 +2643,7 @@ $("#authOk").onclick = submitCode;
 $("#authCancel").onclick = hideAuth;
 $("#code").addEventListener("keydown", e => { if(e.key==="Enter") submitCode(); if(e.key==="Escape") hideAuth(); });
 
-render(); loadConfig(); loadLib(); loadMove(); setTimeout(checkUpdate, 2500);
+render(); loadConfig(); loadLib(); loadMove(); setTimeout(async () => { await checkUpdate(); checkProNews(); }, 2500);
 try{ localStorage.removeItem("mm-view"); }catch(e){}   // программа всегда открывается в Projects
 try{   // …кроме перезагрузки после смены языка
   const back = JSON.parse(sessionStorage.getItem("mm-return") || "null"); sessionStorage.removeItem("mm-return");

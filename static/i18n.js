@@ -307,12 +307,23 @@ exact: {
   // генератор: кнопки и ручки переводятся
   "Genre": "Жанр", "Genres": "Жанры", "Bars": "Такты", "Mutation": "Мутация",
   "Another": "Ещё вариант", "Put in cell": "В ячейку", "More": "Ещё", "on this computer": "на этом компьютере", "■ Stop": "■ Стоп", "▶ Play pattern": "▶ Слушать паттерн",
-  "Empty folder. Drag files here from the other panel or from Finder.": "Пустая папка. Перетащите сюда файлы из другой панели или из Finder."
+  "Empty folder. Drag files here from the other panel or from Finder.": "Пустая папка. Перетащите сюда файлы из другой панели или из Finder.",
+  "Pro": "Pro",
+  "What's new in KRJUK Move Manager Pro": "Что нового в KRJUK Move Manager Pro",
+  "KRJUK Move Manager Pro is out": "Вышла KRJUK Move Manager Pro",
+  "Everything from this app, plus:": "Всё, что умеет эта программа, и ещё:",
+  "Sample editor: trim, fades, filters; slice a break into a Drum Rack kit": "Редактор сэмплов: обрезка, фейды, фильтры; нарезка брейка в Kit для Drum Rack",
+  "Drum Racks from Ableton Live onto Move": "Drum Rack из Ableton Live — на Move",
+  "Key change moves recorded notes: by scale degrees or by a plain shift": "При смене тональности записанные ноты сдвигаются: по ступеням или просто на интервал",
+  "Drift preset generator": "Генератор Preset для Drift",
+  "Pro is a separate app with a paid key. This app stays free.": "Pro — отдельная программа с платным ключом. Эта программа остаётся бесплатной.",
+  "More on the website →": "Подробнее на сайте →"
 },
 patterns: [
   [/^Colour (\d+)$/, "Цвет $1"],
   [/^Update to (\S+)$/, "Обновить до $1"],
   [/^Version (\S+) is available$/, "Вышла версия $1"],
+  [/^KRJUK Move Manager Pro (\S+) is out$/, "Вышла KRJUK Move Manager Pro $1"],
   [/^You have (\S+)\.$/, "У вас $1."],
   [/^What's new:\n([\s\S]*)$/, "Что нового (на английском):\n$1"],
   [/^Version (\S+) is installed$/, "Версия $1 установлена"],

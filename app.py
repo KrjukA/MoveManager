@@ -75,7 +75,7 @@ def backups_dir():
 PORT = int(os.environ.get("MOVE_MANAGER_PORT", "8765"))
 LOCK = threading.RLock()
 STARTED = time.time()
-BUILD = "71"          # номер сборки: виден в шапке программы и в журнале экспорта
+BUILD = "72"          # номер сборки: виден в шапке программы и в журнале экспорта
 VERSION = "1.7.5"     # версия для друзей (последний релиз); в свойствах Mac-приложения и в отчёте
 RENDER_LOCK = threading.Lock()
 AUDIO_EXTS = {".wav", ".mp3", ".webm", ".m4a", ".mp4", ".ogg"}
@@ -2329,6 +2329,23 @@ def update_info(force=False, get=None):
                 canInstall=bool(d.get("asset") and updater.install_target(FROZEN, sys.platform, sys.executable)))
 
 
+PRO_NEWS = {"at": 0.0, "data": None}
+
+
+def pro_news(get=None):
+    """Сборка 72: вышла ли платная версия — номер из канала Pro-релизов. Раз в 6 часов; без интернета — тихо None."""
+    if get is None and os.environ.get("MOVE_MANAGER_TESTING"):
+        return {"version": None}
+    if PRO_NEWS["data"] is not None and time.time() - PRO_NEWS["at"] < 6 * 3600:
+        return PRO_NEWS["data"]
+    try:
+        v = updater.fetch_pro(get or requests.get, VERSION)
+    except (requests.exceptions.RequestException, OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {"version": None}
+    PRO_NEWS.update(at=time.time(), data={"version": v})
+    return PRO_NEWS["data"]
+
+
 def _exit_soon(delay=2.5):
     """Выход после установки: странице хватает времени узнать, что всё готово, потом скрипт меняет приложение."""
     threading.Timer(delay, lambda: os._exit(0)).start()
@@ -4153,6 +4170,8 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:  # noqa: BLE001  — открыть папку не вышло: файл всё равно сохранён
                     pass
             return self.send_json({"ok": True, "sent": False, "path": str(path), "name": path.name})
+        if seg == ["pro-news"] and m == "GET":
+            return self.send_json(pro_news())
         if seg == ["update"] and m == "GET":
             return self.send_json(update_info(force=bool(q.get("force"))))
         if seg == ["update", "install"] and m == "POST":
