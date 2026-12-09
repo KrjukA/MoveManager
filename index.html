@@ -111,11 +111,13 @@ h2{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.015em;margin:10px 0 14px;fo
 /* Pro 2.0 */
 .proband{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-12px 0 36px}
 .protag{font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--on-accent);background:var(--accent);border-radius:4px;padding:3px 8px}
-.pro2{display:grid;grid-template-columns:302px 1fr;gap:28px;align-items:start}
+.pro2{display:grid;grid-template-columns:340px 1fr;gap:28px;align-items:start}
 .pro2 .stack .note{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 22px;color:var(--dim);font-size:14px}
 .pro2 .stack .note b{color:var(--text);font-weight:500;display:block;margin-bottom:6px}
 .prodl{margin-top:36px}
-.pro2 .stack .shot img{width:326px;max-width:100%}
+.shot.narrow img{width:600px;max-width:100%}
+.pro2 .stack .shot img{width:330px;max-width:100%}
+.pro2 + .grid,.grid + .pro2,.shot + .grid{margin-top:0}
 @media (max-width:820px){.pro2{grid-template-columns:1fr}}
 .step{border-left:2px solid var(--line2);padding:2px 0 2px 16px;color:var(--dim);font-size:14px}
 .step b{display:block;color:var(--text);font-weight:500;margin-bottom:4px}
@@ -284,17 +286,37 @@ footer a{color:var(--dim)}
       <p class="sub">Everything from the free app, plus tools to make sounds and kits for Move. Pro opens with a key; without one it works like the free version.</p>
       <div class="proband"><span class="protag">New</span><a class="btn primary" id="proBuy" href="https://buy.polar.sh/polar_cl_dkglfmLlBTxNy5LoRYm3j6g9ymsH6FfvSRslP19aIIc" target="_blank" rel="noopener">Buy Pro</a><a class="btn" href="#prodl">Download Pro</a></div>
       <div class="shots">
-        <figure class="shot"><img data-shot="pro-editor" alt="Sample editor with a drum break cut into slices on the hits" width="2800" height="660" loading="lazy">
-          <figcaption><b>Sample editor.</b> Trim, fades, normalize, filters, loop brackets on a beat grid. Slice a break on its hits and turn it into a Drum Rack kit on Move.</figcaption></figure>
+        <figure class="shot"><img data-shot="pro-editor" alt="Sample editor: a drum break cut into 16 slices on its hits, with a fade at the end of every slice" width="2800" height="660" loading="lazy">
+          <figcaption><b>Sample editor.</b> Trim, fades, normalize, filters, loop brackets on a beat grid, BPM in the name. <b>Slice</b> puts markers on the hits of a break — up to 16 — and every slice gets a short fade at its end (Tail), so it doesn't click; drag a slice's ◆ to give it its own fade. One click turns the slices into a Drum Rack kit on Move.</figcaption></figure>
+
+        <div class="pro2">
+          <figure class="shot tall"><img data-shot="pro-kits" alt="Four Drum Racks from Ableton Live laid out on Move's 4×4 pads" width="680" height="792" loading="lazy">
+            <figcaption>The result: each kit on Move's 16 pads, pad 1 bottom left.</figcaption></figure>
+          <div class="stack">
+            <div class="note"><b>Drum Racks from Ableton Live → Move</b>Drag a Drum Rack (.adg) from Live's browser or any folder onto the Presets section. The app finds the kit's samples on your computer, copies them to Move and builds the same kit as a Move preset: Live's pads C1–D#2 land on Move's 16 pads in the same order. Several kits at once are fine.</div>
+            <div class="note"><b>When you need it</b>You've built kits in Live for years and want them on Move without rebuilding pad by pad. A track started in Live — take its drums to Move and keep jamming on the sofa. A friend sends you a Live kit.</div>
+            <div class="note"><b>Honest about the differences</b>A yellow pad may sound different from Live (a Drum Synth or several layers on one pad — Move plays one sample). A crossed pad means its sample wasn't found. Nothing on Move is overwritten: the kit gets its own folder.</div>
+          </div>
+        </div>
+
+        <figure class="shot narrow"><img data-shot="pro-keyshift" alt="Question after a key change: by scale degrees, shift only, or don't move notes" width="1200" height="308" loading="lazy">
+          <figcaption><b>Key change moves your notes.</b> Change a project's key and Apply asks what to do with the notes already recorded in melodic tracks and audio clips. Drum Rack tracks are never touched.</figcaption></figure>
+        <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+          <div class="card"><h3>Live set <span>A</span></h3><ul>
+            <li>Two songs in neighbouring keys play back to back</li><li>Move the second one from F minor to C minor — bass and chords follow</li><li>Camelot wheel shows which keys mix well</li></ul></div>
+          <div class="card"><h3>Shift only <span>B</span></h3><ul>
+            <li>A sketch sits too low for a singer — up 2 semitones</li><li>Every note moves by the same interval</li><li>The tune stays exactly the same, just higher or lower</li></ul></div>
+          <div class="card"><h3>By scale degrees <span>C</span></h3><ul>
+            <li>Turn a minor idea into major, or Dorian into Minor</li><li>Each note keeps its role: the fifth stays the fifth</li><li>A bass line that avoids the tonic on purpose keeps doing so</li></ul></div>
+        </div>
+
         <div class="pro2">
           <figure class="shot tall"><img data-shot="pro-presetgen" alt="Drift preset generator: instrument, type and sound settings" width="604" height="960" loading="lazy">
             <figcaption><b>Preset generator.</b> New Drift presets learned from real ones — bass, pads, leads, keys and more, straight to Move.</figcaption></figure>
           <div class="stack">
-            <figure class="shot"><img data-shot="pro-color" alt="Pad colour palette of Move" width="652" height="192" loading="lazy">
+            <figure class="shot"><img data-shot="pro-color" alt="Pad colour palette of Move" width="660" height="204" loading="lazy">
               <figcaption><b>Project colour.</b> Pick the pad colour from Move's palette to sort your projects.</figcaption></figure>
-            <div class="note"><b>Drum Racks from Ableton Live</b>Drop a Drum Rack (.adg) from Live's browser or Finder — the kit is rebuilt on Move with its samples, pad by pad.</div>
-            <div class="note"><b>MIDI from Finder</b>Drop a .mid file straight onto a clip cell of a project.</div>
-            <div class="note"><b>Key change moves your notes</b>Change a project's key and the notes follow — by scale degrees or by a plain shift. Drums stay where they are.</div>
+            <div class="note"><b>Also in Pro</b>Drop a .mid file from any folder straight onto a clip cell of a project.</div>
           </div>
         </div>
       </div>
