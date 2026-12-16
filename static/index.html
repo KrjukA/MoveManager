@@ -434,7 +434,7 @@ const IS_WIN = /Win/.test(navigator.platform);
 const fm = s => IS_WIN ? s.replace(/Finder/g, "File Explorer") : s;
 if(IS_WIN) document.querySelectorAll('[title*="Finder"]').forEach(e => e.title = fm(e.title));
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-/* своё окно вместо confirm/prompt браузера (сборка 59): без «127.0.0.1:8765» в заголовке, в стиле программы.
+/* своё окно вместо confirm/prompt браузера (сборка 59): без «127.0.0.1:…» в заголовке, в стиле программы.
    Первый абзац — заголовок, остальное — текст. ask → true/false, askText → строка или null */
 function ask(msg, o = {}){
   return new Promise(res => {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Move Manager — локальный менеджер проектов Ableton Move.
 
-Запуск:  python3 app.py     (откроется http://127.0.0.1:8765)
+Запуск:  python3 app.py     (откроется http://127.0.0.1:28765)
 Нужен только пакет requests:  python3 -m pip install requests
 """
 import copy
@@ -72,10 +72,12 @@ KNOWN_HOSTS = DATA_DIR / "known_hosts"
 
 def backups_dir():
     return DATA_DIR / "backups"
-PORT = int(os.environ.get("MOVE_MANAGER_PORT", "8765"))
+# сборка 73: был 8765 — его занимает кастомная прошивка Blackbox у пользователей Move
+DEFAULT_PORT = 28765
+PORT = int(os.environ.get("MOVE_MANAGER_PORT", DEFAULT_PORT))
 LOCK = threading.RLock()
 STARTED = time.time()
-BUILD = "72"          # номер сборки: виден в шапке программы и в журнале экспорта
+BUILD = "73"          # номер сборки: виден в шапке программы и в журнале экспорта
 VERSION = "1.7.6"     # версия для друзей (последний релиз); в свойствах Mac-приложения и в отчёте
 RENDER_LOCK = threading.Lock()
 AUDIO_EXTS = {".wav", ".mp3", ".webm", ".m4a", ".mp4", ".ogg"}

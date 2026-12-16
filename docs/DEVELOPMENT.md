@@ -15,7 +15,7 @@ Without a release: **Actions → Build apps → Run workflow** — the archives 
 
     python3 app.py
 
-Opens http://127.0.0.1:8765. Needs the `requests` package (`python3 -m pip install requests`).
+Opens http://127.0.0.1:28765. Needs the `requests` package (`python3 -m pip install requests`).
 On the first connection the app asks for the code from Move's screen and remembers the sign-in.
 
 Tests: `PYTHONHASHSEED=0 python3 -m unittest discover -s tests` (on a Mac, install GNU tools once: `brew install coreutils findutils gnu-tar`).
