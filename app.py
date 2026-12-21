@@ -654,11 +654,23 @@ class Move:
             Move._ip_checked = False
             ssh_session_reset()                              # SSH было к старому адресу
             base = other
+        self._merge_cookies()
         if not MOVE_ALT["url"]:
             self._note_ip(base)
         if r.status_code == 401:
             raise AuthRequired()
         return r
+
+    def _merge_cookies(self):
+        """Кука от Move приходит с именем хоста, а наша сохранённая — без него: requests считает их разными и шлёт обе,
+        старую первой, и Move без конца просит код. Новое значение кладём на место старого, вторую убираем."""
+        for c in list(self.s.cookies):
+            if c.domain:
+                self.s.cookies.set(c.name, c.value)
+                try:
+                    self.s.cookies.clear(c.domain, c.path, c.name)
+                except KeyError:                             # параллельный запрос уже убрал
+                    pass
 
     def _persist_cookies(self):
         CFG["cookies"] = requests.utils.dict_from_cookiejar(self.s.cookies)
