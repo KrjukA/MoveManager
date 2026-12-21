@@ -288,6 +288,11 @@ exact: {
   "Delete this file from Move": "Удалить этот файл с Move", "Delete this folder and everything inside from Move": "Удалить эту папку со всем содержимым с Move",
   "Something inside is used — delete works only when nothing inside is used": "Что-то внутри используется — удалить можно, только если внутри ничего не используется",
   // правая панель: кнопки и заголовки (17.11: переводить; кроме .mid и Generate)
+  "Copy all projects from Move to the computer": "Скопировать все проекты с Move на компьютер",
+  "Copy all projects to the computer?": "Скопировать все проекты на компьютер?", "Copy projects to the computer?": "Скопировать проекты на компьютер?",
+  "All projects are already on the computer": "Все проекты уже на компьютере", "Update all": "Обновить все",
+  "Replace them with the copies from Move? The replaced versions are saved to History.": "Заменить их копиями с Move? Прежние версии сохранятся в истории.",
+  "with audio (slow: Move exports projects one by one)": "со звуком (долго: Move экспортирует проекты по одному)",
   "on computer": "на компьютере", "on Move": "на Move", "To computer →": "На компьютер →", "← To Move": "← На Move", "with audio": "со звуком",
   "Show in File Explorer": "Показать в Проводнике", "Open the project folder in File Explorer": "Открыть папку проекта в Проводнике",
   "Choose a folder in the File Explorer window…": "Выберите папку в окне Проводника…",
@@ -320,6 +325,14 @@ exact: {
   "More on the website →": "Подробнее на сайте →"
 },
 patterns: [
+  [/^Projects on Move: (\d+)\. Nothing on Move changes\.$/, "Проектов на Move: $1. На Move ничего не изменится."],
+  [/^Already on the computer: (\d+) of (\d+)\. “Update all” replaces them with the copies from Move; the replaced versions are saved to History\.$/,
+    "Уже на компьютере: $1 из $2. «Обновить все» заменит их копиями с Move, прежние версии сохранятся в истории."],
+  [/^Only new \((\d+)\)$/, "Только новые ($1)"],
+  [/^Copying to the computer: (\d+) of (\d+) · (.+)$/, "Копирую на компьютер: $1 из $2 · $3"],
+  [/^Copied to the computer: (\d+) of (\d+)$/, "Скопировано на компьютер: $1 из $2"],
+  [/^Stopped\. Copied to the computer: (\d+) of (\d+)$/, "Остановлено. Скопировано на компьютер: $1 из $2"],
+  [/^Not copied:\n([\s\S]*)$/, "Не скопированы:\n$1"], [/^Saved without audio:\n([\s\S]*)$/, "Сохранены без звука:\n$1"],
   [/^Colour (\d+)$/, "Цвет $1"],
   [/^Update to (\S+)$/, "Обновить до $1"],
   [/^Version (\S+) is available$/, "Вышла версия $1"],

@@ -144,7 +144,8 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 330
 .slot.over{border-color:var(--pick);background:var(--sel)}
 .rowlabel{grid-column:1/-1;color:var(--dev-dim);font:11px var(--mono);padding-top:6px;text-transform:uppercase;letter-spacing:.1em}
 
-/* библиотека: таблица */
+/* библиотека: таблица. max-content (сборка 74): без групп строки сжимались под высоту окна вместо прокрутки */
+#libGrid{grid-auto-rows:max-content}
 #libGrid,.ggrid{grid-template-columns:minmax(0,1fr);gap:0}
 .ggrid{display:grid;margin-top:0;min-height:30px}
 .ggrid:empty::after{content:"Drop a project here";color:var(--faint);font-size:11px;padding:8px 2px}
@@ -333,7 +334,7 @@ header button#proBtn[hidden]{display:none}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:10}
 .modal.on{display:flex}
 .modal .box{background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:22px;width:340px}
-.askbox{width:400px;max-width:calc(100vw - 32px)}.askbox h4{white-space:pre-line;line-height:1.35}
+.askbox{width:400px;max-width:calc(100vw - 32px)}.askbox.wide{width:600px}.askbox #askCancel{margin-right:auto}.askbox h4{white-space:pre-line;line-height:1.35}
 .askbox p{white-space:pre-line;max-height:45vh;overflow:auto;line-height:1.45}.askbox p:empty{display:none}
 .askbox button.primary.danger{background:var(--bad);border-color:var(--bad);color:#fff}
 .modal h4{margin:0 0 6px;font-size:15px;font-weight:500}
@@ -365,6 +366,7 @@ header button#proBtn[hidden]{display:none}
 <main>
   <section class="pane">
     <div class="pane-head"><h2 id="moveTitle">Move</h2><span class="count" id="moveCount"></span><div class="spacer"></div>
+      <button id="pullAll" title="Copy all projects from Move to the computer" hidden>All to computer →</button>
 </div>
     <div class="pbar" data-panel="L" hidden><button class="ghost" data-act="up" title="Up one folder. Drop a file here to put it one level up">↑</button><span class="crumb"></span><input type="search" data-act="q" placeholder="Search" aria-label="Search"><button class="ghost" data-act="newfolder" title="Create a folder here">+ Folder</button><button class="ghost" data-act="upload" data-only="move" title="Upload files from this computer into this folder on Move (or drag them here from Finder)" aria-label="Upload">⤒</button><button data-act="choose" data-only="pc" title="Pick a folder on this computer">Choose…</button><button class="ghost" data-act="reload" title="Read again">↻</button></div>
     <div id="moveBanner"></div>
@@ -422,7 +424,8 @@ header button#proBtn[hidden]{display:none}
   <h4 id="askTitle"></h4>
   <p id="askBody"></p>
   <input type="text" id="askInput" autocomplete="off" hidden>
-  <div class="row"><button id="askNo">Cancel</button><button class="primary" id="askYes">OK</button></div>
+  <label class="chk" id="askChkRow" hidden><input type="checkbox" id="askChk"> <span id="askChkText"></span></label>
+  <div class="row"><button id="askCancel" class="ghost" hidden>Cancel</button><button id="askNo">Cancel</button><button class="primary" id="askYes">OK</button></div>
 </div></div>
 
 <script src="/static/i18n.js"></script>
@@ -448,6 +451,10 @@ function ask(msg, o = {}){
     no.hidden = o.cancel === false;
     no.textContent = window.tr ? window.tr(o.no || "Cancel") : (o.no || "Cancel");
     const dismissed = o.no ? null : (withInput ? null : false);     // Esc / щелчок мимо: при своей второй кнопке — null
+    $("#askCancel").hidden = !o.cancelButton; $("#askCancel").onclick = () => done(null);
+    m.querySelector(".askbox").classList.toggle("wide", !!o.cancelButton);   // отдельная «Отмена» слева (ответ null)
+    $("#askChkRow").hidden = !o.check; $("#askChk").checked = false;   // сборка 74: галка в окне, ответ — $("#askChk").checked
+    $("#askChkText").textContent = o.check ? (window.tr ? window.tr(o.check) : o.check) : "";
     inp.hidden = !withInput; inp.value = withInput ? o.input : "";
     const done = v => { m.classList.remove("on"); document.removeEventListener("keydown", key, true); res(v); };
     const key = e => {
@@ -682,6 +689,8 @@ function renderPane(side){
   }
 }
 function render(){
+  const pa = $("#pullAll"); pa.hidden = isCmd() || !S.bulk && (S.move.state!=="ok" || !S.move.sets.length);
+  pa.textContent = S.bulk ? `Stop · ${S.bulk.n}/${S.bulk.total}` : "All to computer →"; pa.disabled = !!S.bulk?.stop;
   renderPane("move"); renderPane("lib"); renderInspector();
   $("#libPath").textContent = S.lib.path.split("/").filter(Boolean).slice(-2).join("/"); $("#libPath").title = S.lib.path;
   $("#chooseFolder").title = "Library folder: " + S.lib.path;          // путь виден в подсказке пункта меню
@@ -1362,8 +1371,59 @@ async function chooseLibFirst(){
     await loadLib(); status("Folder: " + S.lib.path); return true;
   }catch(e){ fail(e); return false; }
 }
+const pullJob = (id, audio, group, mode) => runJob("move:"+id, () => api("POST", `/api/move/sets/${id}/pull`, {audio, group: group ?? null, mode}));
+/* все проекты с Move на компьютер (сборка 74). known — уже перенесённые с этого сета; совпало только имя — это может быть
+   другой проект, поэтому он считается новым, и сервер положит его рядом («Имя 2») */
+function pullPlan(sets, lib){
+  const have = new Set(lib.map(x => x.sourceId).filter(Boolean));
+  return [...sets].sort((a,b) => (a.slot ?? 99) - (b.slot ?? 99)).map(x => ({id:x.id, name:x.name, known:have.has(x.id)}));
+}
+async function pullAll(){
+  if(S.bulk || S.move.state!=="ok" || !S.move.sets.length) return;
+  if(!S.lib.chosen && !await chooseLibFirst()) return;
+  let todo = pullPlan(S.move.sets, S.lib.items);
+  const all = todo.length, known = todo.filter(x => x.known).length;
+  const check = "with audio (slow: Move exports projects one by one)";
+  let go;
+  if(!known) go = await ask(`Copy all projects to the computer?\n\nProjects on Move: ${all}. Nothing on Move changes.`, {ok:"Copy", check});
+  else if(known===all) go = await ask("All projects are already on the computer\n\nReplace them with the copies from Move? The replaced versions are saved to History.", {ok:"Update all", check});
+  else {
+    go = await ask(`Copy projects to the computer?\n\nAlready on the computer: ${known} of ${all}. “Update all” replaces them with the copies from Move; the replaced versions are saved to History.`,
+                   {ok:`Only new (${all-known})`, no:"Update all", cancelButton:true, check});
+    if(go === null) return;
+    if(go) todo = todo.filter(x => !x.known);
+    go = true;
+  }
+  if(!go || S.bulk) return;
+  const audio = $("#askChk").checked, bad = [], mute = [], say = window.tr || (s => s);
+  let ok = 0;
+  S.bulk = {n:0, total:todo.length, stop:false, key:""};
+  try{
+    for(const x of todo){
+      if(S.bulk.stop) break;
+      S.bulk.n++; S.bulk.key = "move:"+x.id;
+      status(`Copying to the computer: ${S.bulk.n} of ${todo.length} · ${x.name}`);
+      let err = null;
+      try{
+        const r = await pullJob(x.id, audio, null, x.known ? "replace" : null); ok++;
+        if(r.audioError) mute.push(`“${x.name}” — ${say(r.audioError)}`);
+      }catch(e){ err = e; bad.push(`“${x.name}” — ${say(e.auth ? "Enter the confirmation code from the Move screen." : e.message)}`); }
+      await loadLib();
+      if(err && (err.auth || err.offline || err.message.startsWith("Move is unreachable")) || S.lib.missing) break;   // дальше будет то же самое
+    }
+  } finally {
+    const stopped = S.bulk.stop && S.bulk.n < todo.length; S.bulk = null; render();
+    const sum = `${stopped ? "Stopped. " : ""}Copied to the computer: ${ok} of ${todo.length}`;
+    status(sum, bad.length > 0);
+    if(bad.length || mute.length) await ask([sum, bad.length && "Not copied:\n"+bad.join("\n"), mute.length && "Saved without audio:\n"+mute.join("\n")].filter(Boolean).join("\n\n"), {ok:"OK", cancel:false});
+  }
+}
+function pullAllStop(){
+  S.bulk.stop = true; render();
+  const j = S.jobs[S.bulk.key]; if(j?.cancellable && j.id) api("POST", `/api/jobs/${j.id}/cancel`).catch(fail);   // ждём звук — не ждём дальше
+}
 async function pull(id, group){
-  const it = S.move.sets.find(x=>x.id===id); if(!it) return;
+  const it = S.move.sets.find(x=>x.id===id); if(!it || S.jobs["move:"+id]) return;
   if(!S.lib.chosen && !await chooseLibFirst()) return;
   // сборка 62: проект (тот же или с тем же именем) уже есть на компьютере — заменить или положить рядом копию
   const ex = S.lib.items.find(x=>x.sourceId===id) || S.lib.items.find(x=>x.name===it.name);
@@ -1376,8 +1436,7 @@ async function pull(id, group){
   }
   status(`Copying "${it.name}" to the computer…`);
   try{
-    let seen = false;
-    const res = await runJob("move:"+id, async () => { const j = await api("POST", `/api/move/sets/${id}/pull`, {audio: S.withAudio, group: group ?? null, mode}); return j; });
+    const res = await pullJob(id, S.withAudio, group, mode);
     await loadLib();
     const sw = res.schwung ? " · Schwung state copied" : "";
     status(res.audioError ? `"${it.name}" saved without audio: ${res.audioError}${sw}` : `"${it.name}" saved on the computer${sw}`, !!res.audioError);
@@ -1802,6 +1861,7 @@ $("#addMenuBtn").onclick = e => {
   if(!m.hidden){ m.style.top = (r.bottom + 4) + "px"; m.style.right = (window.innerWidth - r.right) + "px"; }   // поверх шапки колонки
 };
 $("#addMenu").addEventListener("click", () => { $("#addMenu").hidden = true; });
+$("#pullAll").onclick = () => S.bulk ? pullAllStop() : pullAll();
 document.addEventListener("click", e => { if(!e.target.closest("#addWrap")) $("#addMenu").hidden = true; });
 document.addEventListener("keydown", e => { if(e.key === "Escape") $("#addMenu").hidden = true; });
 $("#newGroup").onclick = async () => { const n = (await askText("New group name:")||"").trim(); if(!n) return; if(!S.groups.includes(n)) S.groups.push(n); saveGroups(); render(); status(`Group "${n}" created — drag projects into it`); };
