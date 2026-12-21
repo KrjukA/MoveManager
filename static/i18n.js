@@ -288,7 +288,12 @@ exact: {
   "Delete this file from Move": "Удалить этот файл с Move", "Delete this folder and everything inside from Move": "Удалить эту папку со всем содержимым с Move",
   "Something inside is used — delete works only when nothing inside is used": "Что-то внутри используется — удалить можно, только если внутри ничего не используется",
   // правая панель: кнопки и заголовки (17.11: переводить; кроме .mid и Generate)
-  "Copy all projects from Move to the computer": "Скопировать все проекты с Move на компьютер",
+  "Copy all projects from Move to the computer. To copy only some, Cmd-click them first (Ctrl on Windows)": "Скопировать все проекты с Move на компьютер. Чтобы перенести только часть, сначала выберите их Cmd-щелчком (Ctrl на Windows)",
+  "Cmd-click (Ctrl on Windows) projects to choose several.": "Cmd-щелчок (Ctrl на Windows) по проектам — выбрать несколько.",
+  "Projects are copied one by one in pad order. Cmd-click (Ctrl on Windows) to add or remove projects.": "Проекты копируются по одному, по порядку Pads. Cmd-щелчок (Ctrl на Windows) добавляет или убирает проект.",
+  "To delete from Move, select one project": "Чтобы удалить с Move, выберите один проект",
+  "Copy the selected projects to the computer?": "Скопировать выбранные проекты на компьютер?",
+  "The selected projects are already on the computer": "Выбранные проекты уже на компьютере",
   "Copy all projects to the computer?": "Скопировать все проекты на компьютер?", "Copy projects to the computer?": "Скопировать проекты на компьютер?",
   "All projects are already on the computer": "Все проекты уже на компьютере", "Update all": "Обновить все",
   "Replace them with the copies from Move? The replaced versions are saved to History.": "Заменить их копиями с Move? Прежние версии сохранятся в истории.",
@@ -325,6 +330,8 @@ exact: {
   "More on the website →": "Подробнее на сайте →"
 },
 patterns: [
+  [/^Projects selected: (\d+)\. Nothing on Move changes\.$/, "Выбрано проектов: $1. На Move ничего не изменится."],
+  [/^To computer → \((\d+)\)$/, "На компьютер → ($1)"],
   [/^Projects on Move: (\d+)\. Nothing on Move changes\.$/, "Проектов на Move: $1. На Move ничего не изменится."],
   [/^Already on the computer: (\d+) of (\d+)\. “Update all” replaces them with the copies from Move; the replaced versions are saved to History\.$/,
     "Уже на компьютере: $1 из $2. «Обновить все» заменит их копиями с Move, прежние версии сохранятся в истории."],

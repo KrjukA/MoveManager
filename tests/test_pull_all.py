@@ -16,20 +16,20 @@ def fn_source(name):
 
 
 HARNESS = """
-const sc = JSON.parse(require("fs").readFileSync(0, "utf8")), calls = [], asks = [];
-const S = {move:{state:"ok", sets:sc.sets}, lib:{items:sc.lib, chosen:true, missing:""}, jobs:{}, audioFormat:"wav", bulk:null};
+const sc = JSON.parse(require("fs").readFileSync(0, "utf8")), calls = [], asks = [], groups = [];
+const S = {move:{state:"ok", sets:sc.sets}, lib:{items:sc.lib, chosen:true, missing:""}, jobs:{}, audioFormat:"wav", bulk:null, mvMulti:sc.ids || []};
 const box = {checked: !!sc.audio}, $ = () => box, window = {}; let last = "";
 const status = m => { last = m; }, fail = () => {}, render = () => {}, loadLib = async () => { if(sc.diskGone && calls.length) S.lib.missing = "gone"; };
 const chooseLibFirst = async () => false, api = async () => ({});
 const ask = async (m, o) => { asks.push(m); return asks.length === 1 ? sc.answer : true; };
 const pullJob = async (id, audio, group, mode) => {
-  calls.push([id, audio, mode]);
+  calls.push([id, audio, mode]); groups.push(group ?? null);
   if(sc.stopAfter === calls.length) S.bulk.stop = true;
   const e = (sc.errors || {})[id]; if(e === "auth") throw Object.assign(new Error("auth"), {auth:true}); if(e) throw new Error(e);
   return {audioError: (sc.audioErrors || {})[id]};
 };
 %s
-pullAll().then(() => console.log(JSON.stringify({calls, asks, last, bulk:S.bulk})));
+pullAll(sc.ids, sc.group).then(() => console.log(JSON.stringify({calls, asks, last, groups, left:S.mvMulti, bulk:S.bulk})));
 """
 SETS = [{"id": "c", "name": "C", "slot": 2}, {"id": "a", "name": "A", "slot": 0}, {"id": "b", "name": "B", "slot": 1}]
 
@@ -89,6 +89,20 @@ class PullAll(unittest.TestCase):
         self.assertEqual(len(r["calls"]), 2)
         self.assertEqual(r["last"], "Stopped. Copied to the computer: 2 of 3")
 
+    def test_only_selected(self):
+        r = self.go(ids=["c", "a"], group="Live")
+        self.assertEqual([c[0] for c in r["calls"]], ["a", "c"])
+        self.assertEqual(r["groups"], ["Live", "Live"])
+        self.assertIn("Copy the selected projects", r["asks"][0])
+        self.assertEqual(r["left"], [])                                   # всё перенесено — выделение снято
+        self.assertEqual(self.go(ids=["c", "a"], errors={"a": "Boom"})["left"], ["c", "a"])
+        self.assertEqual(self.go(ids=["gone"])["asks"], [])
+
+    def test_selected_already_there(self):
+        r = self.go(ids=["a"], lib=[{"id": "A", "name": "A", "sourceId": "a"}])
+        self.assertIn("The selected projects are already on the computer", r["asks"][0])
+        self.assertEqual(r["calls"], [["a", False, "replace"]])
+
     def test_russian(self):
         got = translate([
             "Copy all projects to the computer?\n\nProjects on Move: 24. Nothing on Move changes.",
@@ -96,7 +110,12 @@ class PullAll(unittest.TestCase):
             "All projects are already on the computer\n\nReplace them with the copies from Move? The replaced versions are saved to History.",
             "Only new (17)", "Update all", "with audio (slow: Move exports projects one by one)",
             "Copying to the computer: 7 of 24 · My Song", "Copied to the computer: 3 of 3", "Stopped. Copied to the computer: 2 of 3",
-            "Not copied:\n“A” — x", "Saved without audio:\n“B” — y", "Copy all projects from Move to the computer"])
+            "Not copied:\n“A” — x", "Saved without audio:\n“B” — y", "To computer → (3)",
+            "Copy all projects from Move to the computer. To copy only some, Cmd-click them first (Ctrl on Windows)",
+            "Copy the selected projects to the computer?\n\nProjects selected: 3. Nothing on Move changes.",
+            "The selected projects are already on the computer\n\nReplace them with the copies from Move? The replaced versions are saved to History.",
+            "Projects are copied one by one in pad order. Cmd-click (Ctrl on Windows) to add or remove projects.",
+            "Cmd-click (Ctrl on Windows) projects to choose several.", "To delete from Move, select one project"])
         self.assertEqual([g for g in got if not CYR.search(g) or re.search(r"\b(the|Copied|Copying|copies)\b", g)], [])
         self.assertIn("My Song", got[6])
 
