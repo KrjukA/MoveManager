@@ -55,6 +55,7 @@ An app for managing Ableton Move projects, samples and presets right from your c
 - Tidy up your collection right on Move.
 - Projects keep their sound when samples are moved or renamed.
 - Find and delete samples that no project uses.
+- Trim a sample, cut its low end or normalize it, and save the result as a new file. The original stays as it is.
 
 ![Samples on Move and on the computer](docs/screenshots/samples.png)
 

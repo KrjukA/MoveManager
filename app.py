@@ -77,8 +77,8 @@ DEFAULT_PORT = 28765
 PORT = int(os.environ.get("MOVE_MANAGER_PORT", DEFAULT_PORT))
 LOCK = threading.RLock()
 STARTED = time.time()
-BUILD = "74"          # номер сборки: виден в шапке программы и в журнале экспорта
-VERSION = "1.7.8"     # версия для друзей (последний релиз); в свойствах Mac-приложения и в отчёте
+BUILD = "75"          # номер сборки: виден в шапке программы и в журнале экспорта
+VERSION = "1.8.0"     # версия для друзей (последний релиз); в свойствах Mac-приложения и в отчёте
 RENDER_LOCK = threading.Lock()
 AUDIO_EXTS = {".wav", ".mp3", ".webm", ".m4a", ".mp4", ".ogg"}
 
@@ -1629,6 +1629,37 @@ def _fs_name(name):
     if not name or "/" in name or "\\" in name or name in (".", "..") or name.startswith("."):
         raise AppError("Invalid name")
     return name
+
+
+def edited_name(name, existing):
+    """Имя правленой копии сэмпла: «Kick (edit).wav», «Kick (edit 2).wav»… Хвост (edit N) исходника не копится."""
+    stem = re.sub(r"\s*\(edit(?: \d+)?\)$", "", Path(name).stem, flags=re.I)
+    taken, n, cand = {x.lower() for x in existing}, 2, f"{stem} (edit).wav"
+    while cand.lower() in taken:
+        cand, n = f"{stem} (edit {n}).wav", n + 1
+    return cand
+
+
+def save_sample_copy(side, folder, name, data):
+    """Сборка 75: правленый сэмпл — новым WAV рядом с исходником; исходник не меняется."""
+    if data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+        raise AppError("Not a WAV file")
+    name = _fs_name(name)
+    if side == "move":
+        if not ssh_enabled():
+            raise AppError("Saving to Move needs pad control enabled (SSH)")
+        folder = _check_rel("samples", folder)
+        have = {f["rel"].rpartition("/")[2] for f in lib_tree("samples")["files"] if f["rel"].rpartition("/")[0] == folder}
+        return userlib_upload("samples", folder, edited_name(name, have), data)
+    d = fs_check(folder, must_dir=True)
+    to = d / edited_name(name, {x.name for x in d.iterdir()})
+    tmp = d / f".mm-{uuid.uuid4().hex}.tmp"
+    try:
+        tmp.write_bytes(data)
+        tmp.replace(to)
+    finally:
+        tmp.unlink(missing_ok=True)
+    return to.as_posix()
 
 
 def fs_mkdir(parent, name):
@@ -4011,6 +4042,9 @@ class Handler(BaseHTTPRequestHandler):
             ctype = {".wav": "audio/wav", ".mp3": "audio/mpeg", ".aif": "audio/aiff", ".aiff": "audio/aiff",
                      ".flac": "audio/flac"}.get(p.suffix.lower(), "application/octet-stream")
             return self.send_bytes(p.read_bytes(), ctype)
+        if seg == ["fs", "sample-copy"] and m == "POST":       # сборка 75: простой редактор сэмплов
+            data = self.raw_body(limit=400 * 1024 * 1024)
+            return self.send_json({"path": save_sample_copy(arg("side"), arg("dir"), arg("name"), data)})
         if seg == ["fs", "move"] and m == "POST":
             b = self.body()
             return self.send_json({"path": fs_move(b.get("src") or "", b.get("dst") or "")})

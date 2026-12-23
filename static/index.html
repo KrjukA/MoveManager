@@ -196,6 +196,12 @@ aside h3:first-child{margin-top:0}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 canvas.wave{display:block;width:100%;height:56px;margin-top:10px;border:1px solid var(--line);border-radius:4px;background:var(--field);cursor:pointer}
 canvas.wave[hidden]{display:none}
+/* сборка 75: простой редактор сэмплов */
+#ed{flex:0 0 34%;min-height:200px;display:flex;flex-direction:column;border-top:1px solid var(--line);background:var(--bg)}#ed[hidden]{display:none}
+.edbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 16px}.edbar .sp{flex:1}.edbar button{min-height:26px;padding:2px 10px}.edbar button.icon{width:28px;padding:2px 0}
+#edName{max-width:24vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#edFacts{font:11px var(--mono);color:var(--dim);width:20ch;white-space:nowrap}
+.edcut{display:inline-flex;align-items:center;gap:2px;color:var(--dim)}.edcut span{margin-right:4px}.edcut button{padding:2px 8px}.edcut button.on{background:var(--sel);border-color:var(--pick);color:var(--text)}
+#edWave{flex:1;min-height:80px;width:100%;display:block;background:var(--field);cursor:text;touch-action:none}#ed .hint{margin:0;padding:6px 16px}
 .keyrow{display:flex;gap:6px}
 .keyrow select,.keyrow input{height:26px;padding:2px 6px!important;font-size:12px}
 .keyrow select{padding-right:22px!important;background-position:right 7px center}
@@ -386,6 +392,18 @@ header button#proBtn[hidden]{display:none}
   </section>
   <aside id="insp"></aside>
 </main>
+<section id="ed" hidden aria-label="Sample editor">
+  <div class="edbar"><b id="edName" translate="no"></b><span id="edFacts" translate="no"></span>
+    <button id="edPlay" class="icon" title="Play / Stop the selection (Space)" aria-label="Play / Stop">▶</button>
+    <button id="edTrim" title="Keep only the selected part. The cut edges are smoothed so they don't click">Trim</button>
+    <span class="edcut" role="group" aria-label="Low cut"><span>Low cut</span><button data-edcut="0" title="No low cut">Off</button><button data-edcut="40" title="Remove rumble below 40 Hz">40</button><button data-edcut="80" title="Remove lows below 80 Hz">80</button><button data-edcut="120" title="Remove lows below 120 Hz">120 Hz</button></span>
+    <button id="edNorm" title="Raise or lower the level so the peak is just below the maximum">Normalize</button>
+    <button id="edUndo" title="Undo (⌘Z)">Undo</button><span class="sp"></span>
+    <button id="edSave" class="primary" title="Saved next to the original, the original stays as it is">Save as new</button>
+    <button id="edClose" class="icon" title="Close the editor" aria-label="Close the editor">✕</button></div>
+  <canvas id="edWave"></canvas>
+  <div class="hint">Drag on the wave: select the part to keep · click: set the start point · wheel: zoom · Shift + wheel: scroll</div>
+</section>
 
 <footer>
   <div class="status" id="status"></div>
@@ -1921,7 +1939,7 @@ function stopLibAudio(){ if(/^(ul|pc):/.test(S.playing||"")){ audio.pause(); aud
 function setView(v){
   if(v===S.view) return;
   stopLibAudio(); genStop();
-  S.view = v; pickNone();
+  S.view = v; pickNone(); edShow();
   document.querySelectorAll("header [data-view]").forEach(b => b.classList.toggle("on", b.dataset.view===v));
   const cmd = isCmd();
   for(const id of ["#addWrap","#moveBanner"]) $(id).hidden = cmd;
@@ -2054,7 +2072,7 @@ async function pcTrash(pk){
 }
 function cmdInspector(){
   const pk = S.pick, el = $("#insp");
-  if(!pk){ el.dataset.key = ""; el.innerHTML = `<h3>${cmode()==="presets"?"Presets":"Samples"}</h3><div class="hint">Left: the library on Move. Right: a folder on this computer, or a second view of Move.<br><br>Drag between computer and Move to copy. Drag inside Move to move — every project, preset and Schwung slot that uses the file is updated, and you see the list first. Inside the computer, dragging moves the file.<br><br>Click a file or folder for details, double-click to open or play.</div>`; return; }
+  if(!pk){ el.dataset.key = ""; el.innerHTML = `<h3>${cmode()==="presets"?"Presets":"Samples"}</h3><div class="hint">Left: the library on Move. Right: a folder on this computer, or a second view of Move.<br><br>Drag between computer and Move to copy. Drag inside Move to move — every project, preset and Schwung slot that uses the file is updated, and you see the list first. Inside the computer, dragging moves the file.<br><br>Click a file or folder for details, double-click to open.</div>`; return; }
   if((S.picks||[]).length > 1) return multiInspector();
   if(pk.kind==="move") return pk.type==="file" ? ulInspector(pk.path) : ulFolderInspector(pk.path);
   const key = "pc:"+pk.path; if(el.dataset.key===key && el.innerHTML) return; el.dataset.key = key;
@@ -2064,7 +2082,7 @@ function cmdInspector(){
     <div class="ulname" data-ren="1" title="Double-click to rename">${pk.type==="folder"?"▸ ":""}${esc(pcName(pk.path))}</div>
     ${f ? `<div class="facts"><span class="fact">${ulSize(f.size)}</span></div>` : ""}
     ${pk.type==="file" && UL_AUDIO.test(pk.path) ? `<canvas class="wave" data-wave="${esc("pc:"+pk.path)}" title="Click to jump to this place" hidden></canvas>` : ""}
-    <div class="acts">${pk.type==="file" && UL_AUDIO.test(pk.path) ? `<button id="pcPlay" class="icon" title="Play" aria-label="Play">${S.playing==="pc:"+pk.path && !audio.paused ? "❚❚" : "▶"}</button>` : ""}
+    <div class="acts">${pk.type==="file" && UL_AUDIO.test(pk.path) ? `<button id="pcPlay" class="icon" title="Play" aria-label="Play">${S.playing==="pc:"+pk.path && !audio.paused ? "❚❚" : "▶"}</button>${cmode()==="samples" ? `<button id="pcEdit" title="Trim, cut the lows, save as a new file (or double-click the file)">Edit</button>` : ""}` : ""}
       ${pk.type==="folder" ? `<button id="pcOpen">Open</button>` : ""}<button id="pcReveal">${fm("Show in Finder")}</button><button class="danger" id="pcTrash" title="Move to the Trash — you can restore it from there">Delete</button></div>
     <div class="acts"><button class="primary" id="toMove" ${mvData()?"":"disabled"} title="Copy into the folder open on the left">← Copy to Move</button></div>
     <div class="hint">Copies into ${esc(pdir("L"))} on Move. Nothing on Move is overwritten: a file with the same name gets “2” added.</div>`;
@@ -2100,7 +2118,7 @@ function ulInspector(rel){
     <div class="ulname" data-ren="1" title="Double-click to rename">${esc(base)}</div>
     <div class="facts"><span class="fact">${ulSize(f.size)}</span></div>
     ${UL_AUDIO.test(base) ? `<canvas class="wave" data-wave="${esc("ul:"+f.rel)}" title="Click to jump to this place" hidden></canvas>` : ""}
-    <div class="acts">${UL_AUDIO.test(base) ? `<button id="ulPlay" class="icon" title="Play" aria-label="Play">${S.playing==="ul:"+f.rel && !audio.paused ? "❚❚" : "▶"}</button>` : ""}
+    <div class="acts">${UL_AUDIO.test(base) ? `<button id="ulPlay" class="icon" title="Play" aria-label="Play">${S.playing==="ul:"+f.rel && !audio.paused ? "❚❚" : "▶"}</button>${cmode()==="samples" ? `<button id="ulEdit" title="Trim, cut the lows, save as a new file (or double-click the file)">Edit</button>` : ""}` : ""}
       ${pcOk ? `<button class="primary" id="toPc" title="Copy into the folder open on the right">Copy to computer →</button>` : ""}
       <button class="danger" id="ulDelete" ${f.used.length?"disabled":""} title="${f.used.length?"Used — delete is only for files nothing uses":"Delete this file from Move"}">Delete</button></div>
     <h3>Used in</h3>
@@ -2295,6 +2313,188 @@ document.addEventListener("click", e => {
   const go = () => { audio.currentTime = x * audio.duration; audio.play().catch(() => {}); waveDraw(); };
   audio.readyState >= 1 ? go() : audio.addEventListener("loadedmetadata", go, {once:true});
 });
+/* ───────── простой редактор сэмплов (сборка 75): обрезка, обрез низа, громкость, сохранение новым файлом ───────── */
+const ED = {open:false, tok:0, kind:null, path:null, rate:44100, bits:16, chs:null, undo:[], sel:null, view:[0, 1], cur:0, cut:0, dirty:false, busy:false, hot:false, peaks:null, ctx:null, src:null};
+const ED_BLOCK = 256, ED_TOP = 0.966;                 // −0,3 дБ
+// вид файла по заголовку: частота и разрядность; звук AIFF браузер может не знать — его разбирает edAiff
+function edHeader(buf){
+  const v = new DataView(buf), n = v.byteLength, id = p => p + 4 <= n ? String.fromCharCode(v.getUint8(p), v.getUint8(p+1), v.getUint8(p+2), v.getUint8(p+3)) : "";
+  if(id(0)==="RIFF" && id(8)==="WAVE"){
+    for(let p = 12; p + 24 <= n; p += 8 + v.getUint32(p+4, true) + (v.getUint32(p+4, true) & 1))
+      if(id(p)==="fmt ") return {type:"wav", channels:v.getUint16(p+10, true), rate:v.getUint32(p+12, true), bits:v.getUint16(p+22, true)};
+  }
+  if(id(0)==="FORM" && /^AIF[FC]$/.test(id(8))){
+    const h = {type:"aiff"};
+    for(let p = 12; p + 8 <= n; p += 8 + v.getUint32(p+4) + (v.getUint32(p+4) & 1)){
+      if(id(p)==="COMM") Object.assign(h, {channels:v.getUint16(p+8), frames:v.getUint32(p+10), bits:v.getUint16(p+14),
+        rate:Math.round(v.getUint32(p+18) * Math.pow(2, (v.getUint16(p+16) & 0x7fff) - 16383 - 31)), comp:id(8)==="AIFC" ? id(p+26) : "NONE"});
+      if(id(p)==="SSND") h.data = p + 16 + v.getUint32(p+8);
+    }
+    return h.rate && h.data ? h : null;
+  }
+  if(id(0)==="fLaC") return {type:"flac", rate:(v.getUint8(18) << 12) | (v.getUint8(19) << 4) | (v.getUint8(20) >> 4), bits:24};
+  return {type:"other", rate:44100, bits:16};
+}
+function edAiff(buf, h){                              // AIFF без сжатия → каналы Float32; другое — null
+  const le = h.comp==="sowt", b = h.bits >> 3; if(!(h.comp==="NONE" || le) || ![2, 3, 4].includes(b)) return null;
+  const v = new DataView(buf), n = Math.min(h.frames, Math.floor((v.byteLength - h.data) / (b * h.channels)));
+  const get = b===2 ? p => v.getInt16(p, le) / 32768 : b===4 ? p => v.getInt32(p, le) / 2147483648
+    : p => ((v.getInt8(le ? p+2 : p) << 16) | (v.getUint8(p+1) << 8) | v.getUint8(le ? p : p+2)) / 8388608;
+  return Array.from({length:h.channels}, (_, c) => { const o = new Float32Array(n); for(let i = 0, p = h.data + c*b; i < n; i++, p += b*h.channels) o[i] = get(p); return o; });
+}
+// обрезка: на срезе 5 мс плавного края, чтобы не щёлкало; край самого файла не трогаем
+function edTrim(chs, a, b, rate){
+  const n = b - a, f = Math.min(Math.round(rate * 0.005), n >> 1);
+  return chs.map(c => { const o = c.slice(a, b);
+    for(let i = 0; i < f; i++){ if(a > 0) o[i] *= i / f; if(b < c.length) o[n-1-i] *= i / f; }
+    return o; });
+}
+function edPeak(chs){ let m = 0; for(const c of chs) for(let i = 0; i < c.length; i++){ const x = c[i] < 0 ? -c[i] : c[i]; if(x > m) m = x; } return m; }
+function edScale(chs, k){ return chs.map(c => { const o = new Float32Array(c.length); for(let i = 0; i < c.length; i++) o[i] = c[i] * k; return o; }); }
+function edWav(chs, rate, bits){                       // 16 или 24 бита
+  const n = chs[0].length, C = chs.length, b = bits > 16 ? 3 : 2, size = n * C * b, v = new DataView(new ArrayBuffer(44 + size + (size & 1)));
+  const str = (p, s) => { for(let i = 0; i < 4; i++) v.setUint8(p+i, s.charCodeAt(i)); };
+  str(0, "RIFF"); v.setUint32(4, 36 + size + (size & 1), true); str(8, "WAVE"); str(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, C, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate * C * b, true); v.setUint16(32, C * b, true); v.setUint16(34, b * 8, true); str(36, "data"); v.setUint32(40, size, true);
+  const top = b===3 ? 8388607 : 32767;
+  for(let i = 0, p = 44; i < n; i++) for(let c = 0; c < C; c++, p += b){
+    const x = Math.round(Math.max(-1, Math.min(1, chs[c][i])) * top);
+    v.setInt16(p, b===3 ? x & 0xffff : x, true); if(b===3) v.setInt8(p+2, x >> 16);
+  }
+  return v.buffer;
+}
+const edLen = () => ED.chs ? ED.chs[0].length : 0;
+const edVisible = () => ED.open && S.view==="samples";
+const edHot = () => edVisible() && ED.hot;             // последний щелчок был в редакторе: клавиши — ему, а не файлу в списке
+function edShow(){ $("#ed").hidden = !edVisible(); if(edVisible()) edDraw(); else edStop(); }
+function edUi(){
+  const n = edLen(), s = ED.sel ? ED.sel[1] - ED.sel[0] : 0, sec = x => (x / ED.rate).toFixed(2) + " s";
+  $("#edFacts").textContent = ED.chs ? sec(n) + (s ? " · ▭ " + sec(s) : "") : "";
+  $("#edTrim").disabled = !s || ED.busy; $("#edNorm").disabled = !n || ED.busy; $("#edUndo").disabled = !ED.undo.length || ED.busy;
+  $("#edSave").disabled = !(ED.dirty || ED.cut) || ED.busy; $("#edPlay").textContent = ED.src ? "■" : "▶";
+  document.querySelectorAll("#ed [data-edcut]").forEach(b => { const on = +b.dataset.edcut===ED.cut; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+}
+function edSet(chs){                                   // новый звук: крайние значения по блокам — для быстрой волны
+  ED.chs = chs; const n = chs[0].length, N = Math.ceil(n / ED_BLOCK), lo = new Float32Array(N), hi = new Float32Array(N);
+  for(const c of chs) for(let i = 0; i < n; i++){ const k = i >> 8, x = c[i]; if(x < lo[k]) lo[k] = x; if(x > hi[k]) hi[k] = x; }
+  ED.peaks = {lo, hi}; ED.sel = null; ED.cur = 0; ED.view = [0, n]; edUi(); edDraw();
+}
+async function edMayLeave(){ return !(ED.dirty || ED.cut) || await ask("Discard the changes to the sample?", {ok:"Discard"}); }
+async function edOpen(kind, path){
+  if(ED.busy) return;
+  if(ED.chs && ED.kind===kind && ED.path===path){ ED.open = ED.hot = true; edShow(); return; }
+  if(!await edMayLeave()) return;
+  const tok = ++ED.tok, name = kind==="ul" ? ulBase(path) : pcName(path);
+  edStop(); stopLibAudio(); status("Opening the sample…");
+  try{
+    const r = await fetch(kind==="ul" ? `/api/userlib/file?mode=samples&rel=${encodeURIComponent(path)}` : `/api/fs/file?path=${encodeURIComponent(path)}`);
+    if(!r.ok) throw new Error((await r.json().catch(() => ({}))).message || "Error " + r.status);
+    const buf = await r.arrayBuffer(); if(buf.byteLength > WAVE_MAX) throw new Error("This file is too large to edit");
+    const h = edHeader(buf); let chs = h?.type==="aiff" ? edAiff(buf, h) : null;
+    if(!chs) try{
+      const ab = await new OfflineAudioContext(1, 1, h?.rate || 44100).decodeAudioData(buf);
+      chs = Array.from({length:ab.numberOfChannels}, (_, i) => ab.getChannelData(i).slice());
+    }catch(e){ throw new Error("This file can't be edited: unknown audio format"); }
+    if(tok!==ED.tok) return;
+    if(!chs[0]?.length) throw new Error("The file is empty");
+    Object.assign(ED, {open:true, hot:true, kind, path, rate:h?.rate || 44100, bits:h?.bits > 16 ? 24 : 16, undo:[], cut:0, dirty:false});
+    $("#edName").textContent = name; $("#ed").hidden = false; edSet(chs); edShow(); status("");
+  }catch(e){ if(tok===ED.tok) fail(e); }
+}
+async function edClose(){ if(ED.busy || !await edMayLeave()) return; edStop(); ED.tok++; Object.assign(ED, {open:false, chs:null, path:null, undo:[], cut:0, dirty:false, peaks:null}); edShow(); }
+function edDo(chs){                                    // правка: прежний звук — в отмену, не больше ~600 МБ
+  edStop(); ED.undo.push({chs:ED.chs, dirty:ED.dirty}); const cap = Math.max(1, Math.floor(6e8 / (ED.chs.length * edLen() * 4)));
+  while(ED.undo.length > cap) ED.undo.shift();
+  ED.dirty = true; edSet(chs);
+}
+function edUndo(){ const x = ED.undo.pop(); if(!x || ED.busy) return; edStop(); ED.dirty = x.dirty; edSet(x.chs); }
+function edCut(){ if(ED.sel && !ED.busy) edDo(edTrim(ED.chs, ED.sel[0], ED.sel[1], ED.rate)); }
+async function edNormalize(){
+  if(!ED.chs || ED.busy) return;
+  const p = edPeak(await edFiltered());                // громкость — того, что слышно, с включённым обрезом низа
+  if(!p) return status("The sample is silent", true);
+  if(Math.abs(p - ED_TOP) < 0.001) return status("Already at full level");
+  const v = ED.view, s = ED.sel; edDo(edScale(ED.chs, ED_TOP / p)); ED.view = v; ED.sel = s; edUi(); edDraw();
+}
+function edFilter(ctx, node){                          // обрез низа 24 дБ на октаву
+  if(ED.cut) for(const q of [-5.33, 2.32]){ const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = ED.cut; f.Q.value = q; node.connect(f); node = f; }
+  return node;
+}
+function edBuffer(ctx){ const b = ctx.createBuffer(ED.chs.length, edLen(), ED.rate); ED.chs.forEach((c, i) => b.copyToChannel(c, i)); return b; }
+async function edFiltered(){
+  if(!ED.cut) return ED.chs;
+  const ctx = new OfflineAudioContext(ED.chs.length, edLen(), ED.rate), s = ctx.createBufferSource(); s.buffer = edBuffer(ctx); edFilter(ctx, s).connect(ctx.destination); s.start();
+  const b = await ctx.startRendering(); return Array.from({length:b.numberOfChannels}, (_, i) => b.getChannelData(i));
+}
+function edNow(){ return ED.src ? Math.min(ED.to, ED.from + Math.max(0, ED.ctx.currentTime - ED.t0) * ED.rate) : ED.cur; }
+function edStop(){ const s = ED.src; if(!s) return; ED.src = null; s.onended = null; try{ s.stop(); }catch(e){} edUi(); edDraw(); }
+function edPlay(at){
+  if(!ED.chs) return; edStop(); stopLibAudio(); if(!audio.paused) audio.pause();
+  const ctx = ED.ctx = ED.ctx || new AudioContext(); ctx.resume();
+  const [a, b] = ED.sel || [ED.cur < edLen() ? ED.cur : 0, edLen()], from = at >= a && at < b ? at : a;
+  const s = ctx.createBufferSource(); s.buffer = edBuffer(ctx); edFilter(ctx, s).connect(ctx.destination);
+  s.onended = () => { if(ED.src===s) edStop(); };
+  Object.assign(ED, {src:s, from, to:b, t0:ctx.currentTime}); s.start(0, from / ED.rate, (b - from) / ED.rate); edUi();
+}
+async function edSave(){
+  if(!ED.chs || ED.busy || !(ED.dirty || ED.cut)) return;
+  const ul = ED.kind==="ul", name = ul ? ulBase(ED.path) : pcName(ED.path), dir = ul ? ulDir(ED.path) : pcDir(ED.path);
+  edStop(); ED.busy = true; edUi(); status("Saving the copy…");
+  try{
+    let chs = await edFiltered(); const p = edPeak(chs); if(p > 1) chs = edScale(chs, ED_TOP / p);     // фильтр мог поднять пики
+    const r = await fetch(`/api/fs/sample-copy?side=${ul ? "move" : "pc"}&dir=${encodeURIComponent(dir)}&name=${encodeURIComponent(name)}`, {method:"POST", body:edWav(chs, ED.rate, ED.bits)});
+    const d = await r.json().catch(() => ({})); if(!r.ok) throw new Error(d.message || "Error " + r.status);
+    Object.assign(ED, {path:d.path, undo:[], cut:0, dirty:false}); edSet(chs);                       // дальше правится копия
+    const nn = ul ? ulBase(d.path) : pcName(d.path); $("#edName").textContent = nn;
+    await (ul ? mvLoad() : S.P.R.kind==="pc" && pcDir(d.path)===S.P.R.pc.data?.path ? pcLoad(pcDir(d.path)) : null);
+    status(`Saved "${nn}"`);
+  }catch(e){ fail(e); } finally{ ED.busy = false; edUi(); }
+}
+function edDraw(){
+  const cv = $("#edWave"); if(!edVisible() || !ED.chs) return;
+  const dpr = window.devicePixelRatio || 1, w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr); if(!w || !h) return;
+  if(cv.width!==w || cv.height!==h){ cv.width = w; cv.height = h; }
+  const g = cv.getContext("2d"), css = getComputedStyle(document.documentElement), col = k => css.getPropertyValue(k).trim(), [v0, v1] = ED.view, spp = (v1 - v0) / w, X = f => (f - v0) / spp, n = edLen();
+  g.clearRect(0, 0, w, h);
+  if(ED.sel){ g.fillStyle = col("--sel"); g.fillRect(X(ED.sel[0]), 0, X(ED.sel[1]) - X(ED.sel[0]), h); }
+  g.fillStyle = col("--line2"); g.fillRect(0, h/2, w, 1); g.fillStyle = col("--accent");
+  for(let x = 0; x < w; x++){
+    const a = Math.floor(v0 + x * spp), b = Math.min(n, Math.max(a + 1, Math.floor(v0 + (x + 1) * spp))); let lo = 0, hi = 0;
+    if(spp >= ED_BLOCK) for(let k = a >> 8; k <= (b - 1) >> 8; k++){ if(ED.peaks.lo[k] < lo) lo = ED.peaks.lo[k]; if(ED.peaks.hi[k] > hi) hi = ED.peaks.hi[k]; }
+    else for(const c of ED.chs) for(let i = a; i < b; i++){ if(c[i] < lo) lo = c[i]; if(c[i] > hi) hi = c[i]; }
+    g.fillRect(x, h/2 - hi * h * 0.47, 1, Math.max(1, (hi - lo) * h * 0.47));
+  }
+  g.fillStyle = col("--text"); g.fillRect(Math.round(X(edNow())), 0, Math.max(1, dpr), h);
+}
+(function edLoop(){ if(ED.src) edDraw(); requestAnimationFrame(edLoop); })();
+(function edInit(){
+  const cv = $("#edWave"), at = e => { const r = cv.getBoundingClientRect(); return Math.max(0, Math.min(edLen(), Math.round(ED.view[0] + (e.clientX - r.left) / r.width * (ED.view[1] - ED.view[0])))); };
+  let d = null;
+  cv.addEventListener("pointerdown", e => { if(!ED.chs || ED.busy || e.button) return; cv.setPointerCapture(e.pointerId);
+    let f = at(e); const px = (ED.view[1] - ED.view[0]) / cv.clientWidth * 6, s = ED.sel;      // край выделения можно потянуть
+    d = {x:e.clientX, f, drag:false}; if(s){ if(Math.abs(f - s[0]) < px) d = {...d, f:s[1], drag:true}; else if(Math.abs(f - s[1]) < px) d = {...d, f:s[0], drag:true}; } });
+  cv.addEventListener("pointermove", e => { if(!d || (!d.drag && Math.abs(e.clientX - d.x) < 4)) return; d.drag = true;
+    const f = at(e); ED.sel = f===d.f ? null : [Math.min(f, d.f), Math.max(f, d.f)]; edUi(); edDraw(); });
+  cv.addEventListener("pointerup", () => { if(!d) return; const playing = !!ED.src; if(!d.drag){ ED.sel = null; ED.cur = d.f; } d = null; if(playing) edPlay(); edUi(); edDraw(); });
+  cv.addEventListener("pointercancel", () => { d = null; });
+  cv.addEventListener("wheel", e => { if(!ED.chs) return; e.preventDefault(); const n = edLen(); let [a, b] = ED.view, w = b - a;
+    if(e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) a += (e.deltaX || e.deltaY) / cv.clientWidth * w;
+    else{ const f = at(e), k = Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.01), nw = Math.max(Math.min(200, n), Math.min(n, w * k)); a = f - (f - a) * nw / w; w = nw; }
+    a = Math.max(0, Math.min(n - w, a)); ED.view = [a, a + w]; edDraw(); }, {passive:false});
+  document.addEventListener("pointerdown", e => { ED.hot = !!e.target.closest?.("#ed"); }, true);
+  $("#edPlay").onclick = () => ED.src ? edStop() : edPlay(); $("#edTrim").onclick = edCut; $("#edNorm").onclick = edNormalize; $("#edUndo").onclick = edUndo; $("#edSave").onclick = edSave; $("#edClose").onclick = edClose;
+  document.querySelectorAll("#ed [data-edcut]").forEach(b => b.onclick = () => { if(!ED.chs || ED.busy) return; ED.cut = +b.dataset.edcut; const p = ED.src ? edNow() : null; if(p!==null) edPlay(p); edUi(); });
+  document.addEventListener("keydown", e => {
+    if(!edHot() || document.querySelector(".modal.on")) return;
+    const a = document.activeElement; if(a && (["INPUT","TEXTAREA","SELECT"].includes(a.tagName) || a.isContentEditable)) return;
+    if(e.key===" "){ e.preventDefault(); e.stopPropagation(); ED.src ? edStop() : edPlay(); }
+    else if((e.metaKey || e.ctrlKey) && e.key.toLowerCase()==="z"){ e.preventDefault(); edUndo(); }
+    else if(e.key==="Escape" && ED.sel){ ED.sel = null; edUi(); edDraw(); }
+    else if(e.key==="Delete" || e.key==="Backspace"){ e.preventDefault(); e.stopPropagation(); }        // ⌫ после щелчка в редакторе не удаляет файл в списке
+  }, true);
+  document.addEventListener("keyup", e => { if(e.key===" " && edHot() && e.target.closest?.("#ed button")) e.preventDefault(); }, true);   // пробел не нажимает кнопку в фокусе
+  new ResizeObserver(edDraw).observe(cv);
+})();
 /* шапка разделов и панели инструментов */
 document.querySelectorAll("header [data-view]").forEach(b => b.onclick = () => setView(b.dataset.view));
 document.querySelectorAll("[data-rkind]").forEach(b => b.onclick = () => setRKind(b.dataset.rkind));
@@ -2366,7 +2566,7 @@ $("#ulFile").onchange = e => ulUpload(e.target.files, pdir(S.uploadPanel||"L"));
       if(!isCmd()) return;
       const k = panelOf(grid), info = rowInfo(e.target.closest(".ulrow"), k); if(!info) return;
       if(info.type==="folder"){ pickNone(); if(info.kind==="move"){ S.P[k].dir[cmode()] = info.path; render(); } else pcLoad(info.path); return; }
-      if(UL_AUDIO.test(info.path)) playLib(info.kind==="move" ? "ul" : "pc", info.path);
+      if(UL_AUDIO.test(info.path)){ if(cmode()==="samples") edOpen(info.kind==="move" ? "ul" : "pc", info.path); else playLib(info.kind==="move" ? "ul" : "pc", info.path); }
     });
     grid.addEventListener("dragstart", e => { if(!isCmd()) return; const info = rowInfo(e.target.closest(".ulrow"), panelOf(grid)); if(!info) return;
       cdrag = picked(info.panel, info.type, info.path) && S.picks.length > 1 ? S.picks.slice() : [info];
@@ -2393,7 +2593,8 @@ insp.addEventListener("click", e => {
   if(t.id==="toMove") return transfer(all, {kind:"move", dir:pdir("L")});
   if(t.id==="multiDel") return ulDeleteMany(all.filter(x => x.kind==="move").map(x => x.path));
   if(pk.kind==="pc"){
-    if(t.id==="pcPlay") return playLib("pc", pk.path);
+    if(t.id==="pcPlay"){ edStop(); return playLib("pc", pk.path); }
+    if(t.id==="pcEdit") return edOpen("pc", pk.path);
     if(t.id==="pcOpen"){ pickNone(); return pcLoad(pk.path); }
     if(t.id==="pcReveal") return api("POST", "/api/fs/reveal", {path:pk.path}).catch(fail);
     if(t.id==="pcTrash") return pcTrash(pk);
@@ -2404,7 +2605,8 @@ insp.addEventListener("click", e => {
     if(t.id==="ulFOpen"){ S.P[pk.panel].dir[cmode()] = pk.path; pickNone(); render(); return; }
     return;
   }
-  if(t.id==="ulPlay") return playLib("ul", pk.path);
+  if(t.id==="ulPlay"){ edStop(); return playLib("ul", pk.path); }
+  if(t.id==="ulEdit") return edOpen("ul", pk.path);
   if(t.id==="ulDelete") return ulDelete(pk.path);
   if(t.dataset.ulsuggest) return ulRename(pk.path, t.dataset.ulsuggest);
 });
