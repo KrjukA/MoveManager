@@ -65,6 +65,10 @@ An app for managing Ableton Move projects, samples and presets right from your c
 
 - When copying projects, the manager takes devices from the Schwung background firmware into account.
 
+## Help inside the app
+
+- The **?** button opens help for the current screen, with search and short lessons that show where everything is. Works offline, in English and Russian.
+
 ## History and undo
 
 - The last 20 changes of every project are kept.

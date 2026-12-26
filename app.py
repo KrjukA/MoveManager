@@ -78,7 +78,7 @@ PORT = int(os.environ.get("MOVE_MANAGER_PORT", DEFAULT_PORT))
 LOCK = threading.RLock()
 STARTED = time.time()
 BUILD = "78"          # номер сборки: виден в шапке программы и в журнале экспорта
-VERSION = "1.8.0"     # версия для друзей (последний релиз); в свойствах Mac-приложения и в отчёте
+VERSION = "1.9.0"     # версия для друзей (последний релиз); в свойствах Mac-приложения и в отчёте
 RENDER_LOCK = threading.Lock()
 AUDIO_EXTS = {".wav", ".mp3", ".webm", ".m4a", ".mp4", ".ogg"}
 

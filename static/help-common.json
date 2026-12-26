@@ -1005,7 +1005,8 @@
      "en": "After an update the app shows once what is new. A dot marks new buttons until you press them.",
      "ru": "После обновления программа один раз покажет, что нового. Точка отмечает новые кнопки, пока вы их не нажмёте."
     }
-   ]
+   ],
+   "image": "help"
   },
   {
    "id": "app-language-theme",
