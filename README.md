@@ -6,6 +6,8 @@ An app for managing Ableton Move projects, samples and presets right from your c
 
 **Website:** https://krjuka.github.io/MoveManager/
 
+**Manual:** https://krjuka.github.io/MoveManager/manual/ — English and Russian, with a PDF.
+
 **Video:** how it works — click to watch on YouTube.
 
 [![KRJUK Move Manager — video](https://img.youtube.com/vi/4IckGENanGw/maxresdefault.jpg)](https://youtu.be/4IckGENanGw)
