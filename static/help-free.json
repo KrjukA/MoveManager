@@ -1,1 +1,95 @@
-{"topics": []}
+{
+ "topics": [
+  {
+   "id": "sample-edit-simple",
+   "section": "samples",
+   "since": "1.8.0",
+   "title": {
+    "en": "Simple sample editor",
+    "ru": "Простой редактор сэмплов"
+   },
+   "what": {
+    "en": "Trim a sample and clean up its lows without leaving the app. The original file stays as it is.",
+    "ru": "Обрежьте сэмпл и уберите лишний низ, не выходя из программы. Исходный файл не меняется."
+   },
+   "steps": [
+    {
+     "en": "Open **Samples** and double-click a file, or press **Edit**.",
+     "ru": "Откройте **Samples** и дважды щёлкните файл или нажмите **Править**."
+    },
+    {
+     "en": "Drag on the wave to select the part you want. Space plays and stops.",
+     "ru": "Протяните по волне, чтобы выделить нужную часть. Пробел – слушать и остановить."
+    },
+    {
+     "en": "Press **Trim** to keep only the selection.",
+     "ru": "Нажмите **Обрезать**, чтобы оставить только выделенное."
+    },
+    {
+     "en": "Press **Save as new**: a file with “(edit)” in its name appears next to the original.",
+     "ru": "Нажмите **Сохранить как новый**: рядом с исходным появится файл с «(edit)» в имени."
+    }
+   ],
+   "params": [
+    {
+     "label": {
+      "en": "Trim",
+      "ru": "Обрезать"
+     },
+     "what": {
+      "en": "Keeps the selected part and smooths the edges so they don't click.",
+      "ru": "Оставляет выделенное и сглаживает края, чтобы не было щелчков."
+     },
+     "control": "edTrim"
+    },
+    {
+     "label": {
+      "en": "Low cut",
+      "ru": "Обрез низа"
+     },
+     "what": {
+      "en": "Removes rumble and lows. You hear it at once.",
+      "ru": "Убирает гул и низ. Слышно сразу."
+     },
+     "values": {
+      "en": "Off, 40, 80 or 120 Hz",
+      "ru": "Выкл, 40, 80 или 120 Гц"
+     }
+    },
+    {
+     "label": {
+      "en": "Normalize",
+      "ru": "Громкость до максимума"
+     },
+     "what": {
+      "en": "Raises or lowers the level so the peak is just below the maximum.",
+      "ru": "Поднимает или опускает громкость, чтобы пик был чуть ниже максимума."
+     },
+     "values": {
+      "en": "peak at −0.3 dB",
+      "ru": "пик −0,3 дБ"
+     },
+     "control": "edNorm"
+    },
+    {
+     "label": {
+      "en": "Undo",
+      "ru": "Отменить"
+     },
+     "what": {
+      "en": "Takes back the last edit, also with ⌘Z.",
+      "ru": "Отменяет последнюю правку, можно и ⌘Z."
+     },
+     "control": "edUndo"
+    }
+   ],
+   "notes": [
+    {
+     "en": "The wheel zooms the wave, Shift + wheel scrolls it.",
+     "ru": "Колесо приближает волну, Shift + колесо – прокручивает."
+    }
+   ],
+   "image": "sample-edit-simple"
+  }
+ ]
+}

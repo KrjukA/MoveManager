@@ -1,1 +1,1135 @@
-{"topics": []}
+{
+ "topics": [
+  {
+   "id": "install",
+   "section": "start",
+   "since": "1.0.0",
+   "title": {
+    "en": "Install and first launch",
+    "ru": "Установка и первый запуск"
+   },
+   "what": {
+    "en": "The app runs on your computer and opens in the browser. Nothing else has to be installed.",
+    "ru": "Программа работает на вашем компьютере и открывается в браузере. Больше ничего ставить не нужно."
+   },
+   "steps": [
+    {
+     "en": "Download the archive for your system from the website: Windows, Mac with Apple chip (M1 and newer) or Mac with Intel.",
+     "ru": "Скачайте на сайте архив для своей системы: Windows, Mac с чипом Apple (M1 и новее) или Mac с Intel."
+    },
+    {
+     "en": "Unzip it. On a Mac, drag the app into Applications.",
+     "ru": "Распакуйте его. На Mac перетащите программу в «Программы»."
+    },
+    {
+     "en": "**Windows:** if “Windows protected your PC” appears, click More info → Run anyway.",
+     "ru": "**Windows:** если появилось «Windows защитила ваш компьютер», нажмите «Подробнее» → «Выполнить в любом случае»."
+    },
+    {
+     "en": "**macOS 15 and newer:** open the app, close the warning, then System Settings → Privacy & Security → Open Anyway.",
+     "ru": "**macOS 15 и новее:** откройте программу, закройте предупреждение, затем «Системные настройки» → «Конфиденциальность и безопасность» → «Всё равно открыть»."
+    },
+    {
+     "en": "**macOS 14 and older:** right-click the app → Open → Open.",
+     "ru": "**macOS 14 и старше:** правый щелчок по программе → «Открыть» → ещё раз «Открыть»."
+    },
+    {
+     "en": "A small window opens, and the app itself opens in the browser. Keep the small window open while you work. **Quit** there closes the app.",
+     "ru": "Откроется маленькое окно, а сама программа – в браузере. Пока работаете, маленькое окно не закрывайте. Кнопка **Quit** в нём закрывает программу."
+    }
+   ],
+   "notes": [
+    {
+     "en": "The warnings appear because the app has no paid Apple or Microsoft signature. You see them only once.",
+     "ru": "Предупреждения появляются, потому что у программы нет платной подписи Apple и Microsoft. Это нужно пройти один раз."
+    }
+   ]
+  },
+  {
+   "id": "connect",
+   "section": "start",
+   "since": "1.0.0",
+   "title": {
+    "en": "Connect Move",
+    "ru": "Подключить Move"
+   },
+   "what": {
+    "en": "Move and the computer talk over Wi-Fi, so both must be on the same network.",
+    "ru": "Move и компьютер общаются по Wi-Fi, поэтому оба должны быть в одной сети."
+   },
+   "steps": [
+    {
+     "en": "Turn Move on and start the app.",
+     "ru": "Включите Move и запустите программу."
+    },
+    {
+     "en": "Move shows a code on its screen. Type it into the app and press **Connect**.",
+     "ru": "Move покажет код на экране. Введите его в программе и нажмите **Подключить**."
+    },
+    {
+     "en": "Above the pads the app offers pad control. Press **Enable** and confirm on Move with the wheel.",
+     "ru": "Над пэдами программа предложит включить управление пэдами. Нажмите **Enable** и подтвердите на Move колесом."
+    }
+   ],
+   "notes": [
+    {
+     "en": "Pad control lets the app show the real pad layout and edit a project without moving it to another pad. Without it you can still copy projects.",
+     "ru": "Управление пэдами нужно, чтобы видеть настоящую раскладку и править проект, не сдвигая его с пэда. Без него можно только копировать проекты и менять их копии."
+    },
+    {
+     "en": "If Move isn't found, type its IP address: on Move it is under Settings → Wi-Fi.",
+     "ru": "Если Move не нашёлся, введите его IP-адрес: на Move он в Settings → Wi-Fi."
+    }
+   ]
+  },
+  {
+   "id": "projects-grid",
+   "section": "projects",
+   "since": "1.0.0",
+   "title": {
+    "en": "The Projects screen",
+    "ru": "Экран Projects"
+   },
+   "what": {
+    "en": "On the left is Move: the same 4×8 pads as on the device, with pad 1 at the bottom left. On the right are the projects on your computer.",
+    "ru": "Слева – Move: те же пэды 4×8, что на девайсе, пэд 1 слева внизу. Справа – проекты на компьютере."
+   },
+   "steps": [
+    {
+     "en": "Click a project: its details open on the right.",
+     "ru": "Щёлкните по проекту: справа откроются его подробности."
+    },
+    {
+     "en": "On a project tile you see its name, key, tempo and a small map of its clips.",
+     "ru": "На плитке проекта видны имя, тональность, темп и маленькая карта клипов."
+    },
+    {
+     "en": "Drag a pad onto another pad to move the project. If that pad is taken, the two projects swap.",
+     "ru": "Перетащите пэд на другой пэд, чтобы перенести проект. Если тот занят, проекты поменяются местами."
+    }
+   ],
+   "notes": [
+    {
+     "en": "An **S** mark means the project uses Schwung.",
+     "ru": "Значок **S** – проект использует Schwung."
+    }
+   ],
+   "image": "projects"
+  },
+  {
+   "id": "projects-transfer",
+   "section": "projects",
+   "since": "1.0.0",
+   "title": {
+    "en": "Copy a project between Move and the computer",
+    "ru": "Скопировать проект с Move и обратно"
+   },
+   "what": {
+    "en": "Keep projects on the computer as a backup and put them back when you need them.",
+    "ru": "Храните проекты на компьютере как копию и возвращайте на Move, когда нужно."
+   },
+   "steps": [
+    {
+     "en": "**To the computer:** drag a pad to the right side, or select it and press **To computer →**.",
+     "ru": "**На компьютер:** перетащите пэд на правую сторону или выберите его и нажмите **На компьютер →**."
+    },
+    {
+     "en": "The first time, choose the folder where projects will live.",
+     "ru": "В первый раз выберите папку, где будут лежать проекты."
+    },
+    {
+     "en": "**To Move:** drag a project onto a free pad, or press **← To Move**.",
+     "ru": "**На Move:** перетащите проект на свободный пэд или нажмите **← На Move**."
+    }
+   ],
+   "params": [
+    {
+     "label": {
+      "en": "with audio",
+      "ru": "со звуком"
+     },
+     "what": {
+      "en": "Move also exports the sound of the project, so you can listen to it without Move.",
+      "ru": "Move ещё и экспортирует звук проекта, чтобы слушать его без девайса."
+     },
+     "values": {
+      "en": "WAV or MP3; off – faster",
+      "ru": "WAV или MP3; без галочки быстрее"
+     },
+     "control": "withAudio"
+    }
+   ],
+   "notes": [
+    {
+     "en": "If the project is already on the computer, the app asks whether to replace it or add a duplicate. The replaced version goes to History.",
+     "ru": "Если проект уже есть на компьютере, программа спросит: заменить или добавить дубликат. Заменённая версия попадёт в «Историю»."
+    }
+   ]
+  },
+  {
+   "id": "projects-all",
+   "section": "projects",
+   "since": "1.7.8",
+   "title": {
+    "en": "Copy many projects at once",
+    "ru": "Скопировать сразу много проектов"
+   },
+   "what": {
+    "en": "Make a full backup of Move with one button, or pick only the projects you need.",
+    "ru": "Полная копия всех проектов одной кнопкой или только выбранных."
+   },
+   "steps": [
+    {
+     "en": "**All:** press **All to computer →** above the pads.",
+     "ru": "**Все:** нажмите **All to computer →** над пэдами."
+    },
+    {
+     "en": "Choose **Only new** or **Update all**.",
+     "ru": "Выберите «Только новые» или **Обновить все**."
+    },
+    {
+     "en": "**Some:** ⌘-click the pads (Ctrl on Windows), then press **To computer →** on the right.",
+     "ru": "**Несколько:** щёлкните пэды с ⌘ (Ctrl на Windows), затем справа нажмите **На компьютер →**."
+    }
+   ],
+   "notes": [
+    {
+     "en": "The same button stops the copying. Finished projects stay on the computer.",
+     "ru": "Та же кнопка останавливает копирование. Уже скопированные проекты остаются."
+    }
+   ]
+  },
+  {
+   "id": "projects-copy",
+   "section": "projects",
+   "since": "1.6.0",
+   "title": {
+    "en": "Duplicate a project on Move",
+    "ru": "Сделать копию проекта на Move"
+   },
+   "what": {
+    "en": "Handy when you want to try an idea and keep the original.",
+    "ru": "Удобно, когда хочется попробовать идею и сохранить оригинал."
+   },
+   "steps": [
+    {
+     "en": "Hold ⌥ Option (Alt on Windows) and drag the pad.",
+     "ru": "Удерживайте ⌥ Option (Alt на Windows) и тяните пэд."
+    },
+    {
+     "en": "Drop it on a free pad. The copy gets “copy” in its name.",
+     "ru": "Отпустите на свободном пэде. У копии в имени будет «copy»."
+    }
+   ]
+  },
+  {
+   "id": "projects-groups",
+   "section": "projects",
+   "since": "1.0.0",
+   "title": {
+    "en": "Groups, descriptions and notes",
+    "ru": "Группы, описания и заметки"
+   },
+   "what": {
+    "en": "Sort projects on the computer into groups, for example by live set, release or client.",
+    "ru": "Разложите проекты на компьютере по группам: по лайвам, релизам или заказам."
+   },
+   "steps": [
+    {
+     "en": "Press **+** above the computer list and choose **New group…**.",
+     "ru": "Нажмите **+** над списком компьютера и выберите **Новая группа…**."
+    },
+    {
+     "en": "Drag projects into the group, or pick it in the project details.",
+     "ru": "Перетащите проекты в группу или выберите её в подробностях проекта."
+    },
+    {
+     "en": "Description and Notes at the bottom of the details are saved with the project.",
+     "ru": "Поля **Описание** и **Заметки** внизу подробностей сохраняются вместе с проектом."
+    }
+   ],
+   "notes": [
+    {
+     "en": "Deleting a group does not delete its projects.",
+     "ru": "Если удалить группу, её проекты останутся."
+    }
+   ]
+  },
+  {
+   "id": "projects-color",
+   "section": "projects",
+   "since": "1.7.4",
+   "title": {
+    "en": "Project colour",
+    "ru": "Цвет проекта"
+   },
+   "what": {
+    "en": "Colour projects to find them faster. The colours are from Move's own palette.",
+    "ru": "Раскрасьте проекты, чтобы быстрее их находить. Цвета – из палитры самого Move."
+   },
+   "steps": [
+    {
+     "en": "Select a project and click a colour under **Color**.",
+     "ru": "Выберите проект и щёлкните цвет в разделе **Цвет**."
+    },
+    {
+     "en": "The colour goes along when you copy the project.",
+     "ru": "При копировании проекта цвет сохраняется."
+    }
+   ],
+   "notes": [
+    {
+     "en": "For projects on Move, pad control must be on.",
+     "ru": "Для проектов на Move должно быть включено управление пэдами."
+    }
+   ],
+   "image": "pro-color"
+  },
+  {
+   "id": "key-edit",
+   "section": "key",
+   "since": "1.0.0",
+   "title": {
+    "en": "Change name, key and tempo",
+    "ru": "Изменить имя, тональность и темп"
+   },
+   "what": {
+    "en": "Fix a project's key, scale and tempo without opening it on Move.",
+    "ru": "Исправьте тональность, лад и темп, не открывая проект на Move."
+   },
+   "steps": [
+    {
+     "en": "Select a project. To rename it, edit the name at the top.",
+     "ru": "Выберите проект. Чтобы переименовать его, измените имя вверху."
+    },
+    {
+     "en": "Double-click the line with key and tempo.",
+     "ru": "Дважды щёлкните по строке с тональностью и темпом."
+    },
+    {
+     "en": "Set the values and press **Apply changes**. Until you do, nothing is saved.",
+     "ru": "Задайте значения и нажмите **Применить**. До этого ничего не сохраняется."
+    }
+   ],
+   "params": [
+    {
+     "label": {
+      "en": "Camelot code",
+      "ru": "Код Камелота"
+     },
+     "what": {
+      "en": "Sets the root and the scale together.",
+      "ru": "Ставит сразу и тонику, и лад."
+     },
+     "values": {
+      "en": "1A–12A – minor, 1B–12B – major; ≈ – another scale with the same notes",
+      "ru": "1A–12A – минор, 1B–12B – мажор; ≈ – другой лад с теми же нотами"
+     }
+    },
+    {
+     "label": {
+      "en": "Root and Scale",
+      "ru": "Тоника и лад"
+     },
+     "what": {
+      "en": "Set the key directly. They define the pad layout on Move.",
+      "ru": "Задают тональность напрямую и определяют раскладку пэдов на Move."
+     }
+    },
+    {
+     "label": {
+      "en": "Tempo",
+      "ru": "Темп"
+     },
+     "what": {
+      "en": "Project tempo in bpm.",
+      "ru": "Темп проекта в bpm."
+     },
+     "values": {
+      "en": "40–300",
+      "ru": "40–300"
+     },
+     "control": "keyTempo",
+     "min": 40,
+     "max": 300
+    }
+   ],
+   "notes": [
+    {
+     "en": "In the free version, recorded notes stay where they are. Pro can move them into the new key.",
+     "ru": "В бесплатной версии записанные ноты остаются на месте. Pro может сдвинуть их в новую тональность."
+    }
+   ]
+  },
+  {
+   "id": "key-camelot",
+   "section": "key",
+   "since": "1.0.0",
+   "title": {
+    "en": "Camelot wheel: what mixes well",
+    "ru": "Колесо Камелота: что сочетается"
+   },
+   "what": {
+    "en": "The wheel shows which projects go well together by key. Useful when you plan a live set.",
+    "ru": "Колесо показывает, какие проекты сочетаются по тональности. Помогает собрать порядок лайва."
+   },
+   "steps": [
+    {
+     "en": "Select a project: its sector and the compatible ones light up.",
+     "ru": "Выберите проект: подсветятся его сектор и совместимые."
+    },
+    {
+     "en": "The same colours appear as marks on the other projects.",
+     "ru": "Такими же цветами отмечены подходящие проекты в списках."
+    },
+    {
+     "en": "Click a sector to give the project that key, then press **Apply changes**.",
+     "ru": "Щёлкните сектор, чтобы поставить проекту эту тональность, и нажмите **Применить**."
+    }
+   ],
+   "notes": [
+    {
+     "en": "The closest matches are the same code, its two neighbours and the same number with the other letter: for 8A these are 7A, 9A and 8B.",
+     "ru": "Лучше всего подходят тот же код, два соседних и тот же номер с другой буквой: для 8A это 7A, 9A и 8B."
+    }
+   ],
+   "image": "camelot"
+  },
+  {
+   "id": "listen-demo",
+   "section": "listen",
+   "since": "1.0.0",
+   "title": {
+    "en": "Listen to a project without Move",
+    "ru": "Слушать проект без Move"
+   },
+   "what": {
+    "en": "Each project on the computer can have a demo recording.",
+    "ru": "У каждого проекта на компьютере может быть демо-запись."
+   },
+   "steps": [
+    {
+     "en": "Copy the project with **with audio** turned on, or use the **Sound** section later.",
+     "ru": "Скопируйте проект с галочкой **со звуком** или добавьте запись позже в разделе **Звук**."
+    },
+    {
+     "en": "Press play on the project tile.",
+     "ru": "Нажмите кнопку воспроизведения на плитке проекта."
+    }
+   ],
+   "params": [
+    {
+     "label": {
+      "en": "Export from Move",
+      "ru": "Экспорт с Move"
+     },
+     "what": {
+      "en": "Move makes the recording itself. The project must be on Move.",
+      "ru": "Запись делает сам Move. Проект должен быть на нём."
+     },
+     "control": "actRender"
+    },
+    {
+     "label": {
+      "en": "Record input",
+      "ru": "Записать вход"
+     },
+     "what": {
+      "en": "Records the input chosen at the top of the window.",
+      "ru": "Записывает вход, выбранный вверху окна."
+     },
+     "control": "actRec"
+    },
+    {
+     "label": {
+      "en": "File…",
+      "ru": "Файл…"
+     },
+     "what": {
+      "en": "Attaches any audio file from the computer.",
+      "ru": "Прикрепляет любой звуковой файл с компьютера."
+     },
+     "control": "actAudio"
+    }
+   ],
+   "notes": [
+    {
+     "en": "If Move could not export the sound, the app takes the longest recording of this project from Recordings.",
+     "ru": "Если Move не смог экспортировать звук, программа возьмёт самую длинную запись этого проекта из Recordings."
+    }
+   ]
+  },
+  {
+   "id": "listen-monitor",
+   "section": "listen",
+   "since": "1.0.0",
+   "title": {
+    "en": "Monitor: hear Move through the computer",
+    "ru": "Monitor: слушать Move через компьютер"
+   },
+   "what": {
+    "en": "Play Move over a USB cable through your computer's speakers or headphones.",
+    "ru": "Подключите Move по USB и слушайте его через колонки или наушники компьютера."
+   },
+   "steps": [
+    {
+     "en": "On Move: Setup → USB-C Audio → **Main Out**.",
+     "ru": "На Move: Setup → USB-C Audio → **Main Out**."
+    },
+    {
+     "en": "On a Mac: System Settings → Sound → Input → **Ableton Move Audio**.",
+     "ru": "На Mac: «Системные настройки» → «Звук» → «Вход» → **Ableton Move Audio**."
+    },
+    {
+     "en": "In the app leave **Default input** and press **Monitor**. Allow the browser to use the audio input.",
+     "ru": "В программе оставьте **Default input** и нажмите **Monitor**. Разрешите браузеру доступ к аудиовходу."
+    }
+   ],
+   "notes": [
+    {
+     "en": "Move itself may be missing from the browser's list of inputs. This is why you choose it in the system settings.",
+     "ru": "Самого Move в списке входов браузера может не быть, поэтому его выбирают в настройках системы."
+    },
+    {
+     "en": "If you hear the computer's microphone, check the system input again. Use headphones to avoid feedback.",
+     "ru": "Если слышен микрофон компьютера, ещё раз проверьте вход в настройках системы. Слушайте в наушниках, чтобы не было «завода»."
+    }
+   ]
+  },
+  {
+   "id": "tracks",
+   "section": "clips",
+   "since": "1.0.0",
+   "title": {
+    "en": "Tracks: see what's inside, change the order",
+    "ru": "Треки: что внутри и порядок"
+   },
+   "what": {
+    "en": "The Tracks tab lists the instruments and presets of a project.",
+    "ru": "Вкладка **Треки** показывает инструменты и пресеты проекта."
+   },
+   "steps": [
+    {
+     "en": "Select a project and open **Tracks**.",
+     "ru": "Выберите проект и откройте **Треки**."
+    },
+    {
+     "en": "Drag a track by its number to change the order.",
+     "ru": "Перетащите трек за номер, чтобы изменить порядок."
+    },
+    {
+     "en": "Press **Apply changes**, or **Reset** to go back.",
+     "ru": "Нажмите **Применить**, а чтобы вернуть как было – **Сбросить**."
+    }
+   ]
+  },
+  {
+   "id": "clips-edit",
+   "section": "clips",
+   "since": "1.1.0",
+   "title": {
+    "en": "Copy, move and delete clips",
+    "ru": "Копировать, переносить и удалять клипы"
+   },
+   "what": {
+    "en": "Rearrange clips inside a project as in a small Session view.",
+    "ru": "Переставляйте клипы внутри проекта, как в маленьком Session View."
+   },
+   "steps": [
+    {
+     "en": "Select a project and open **Clips**. Rows are tracks, columns are scenes.",
+     "ru": "Выберите проект и откройте **Клипы**. Строки – треки, столбцы – сцены."
+    },
+    {
+     "en": "Drag a clip to an empty cell to move it, or onto another clip to swap them.",
+     "ru": "Перетащите клип в пустую ячейку, чтобы перенести, или на другой клип, чтобы поменять местами."
+    },
+    {
+     "en": "Hold ⌥ Option (Alt) while dragging to make a copy.",
+     "ru": "С ⌥ Option (Alt) при перетаскивании получится копия."
+    },
+    {
+     "en": "From the keyboard: ⌘C, ⌘X, ⌘V, arrows to move around, ⌫ to delete. On Windows use Ctrl.",
+     "ru": "С клавиатуры: ⌘C, ⌘X, ⌘V, стрелки – ходить по сетке, ⌫ – удалить. На Windows – Ctrl."
+    }
+   ],
+   "notes": [
+    {
+     "en": "Drum clips go only to Drum Rack tracks, melodic ones to melodic tracks, audio clips to audio tracks.",
+     "ru": "Ударные клипы ложатся только на Drum Rack, мелодические – на мелодические треки, аудио – на аудиотреки."
+    }
+   ],
+   "image": "clips"
+  },
+  {
+   "id": "clips-midi",
+   "section": "clips",
+   "since": "1.0.0",
+   "title": {
+    "en": "Load and save MIDI",
+    "ru": "Загрузить и сохранить MIDI"
+   },
+   "what": {
+    "en": "Bring a MIDI file into a clip cell, or take a clip out to use in another program.",
+    "ru": "Положите MIDI-файл в ячейку клипа или заберите клип, чтобы открыть его в другой программе."
+   },
+   "steps": [
+    {
+     "en": "Open **Clips** and pick a cell on a MIDI track.",
+     "ru": "Откройте **Клипы** и выберите ячейку на MIDI-треке."
+    },
+    {
+     "en": "**Load .mid** puts a file into the cell. **Save .mid** saves the clip.",
+     "ru": "**Load .mid** кладёт файл в ячейку, **Save .mid** сохраняет клип."
+    }
+   ],
+   "notes": [
+    {
+     "en": "Only notes are taken from the file. The clip length is rounded up to whole bars.",
+     "ru": "Из файла берутся только ноты. Длина клипа округляется вверх до целого такта."
+    }
+   ]
+  },
+  {
+   "id": "clips-loops",
+   "section": "clips",
+   "since": "1.1.0",
+   "title": {
+    "en": "Add audio loops",
+    "ru": "Добавить аудиолупы"
+   },
+   "what": {
+    "en": "Put loops from the computer straight into an audio track of a project on Move.",
+    "ru": "Кладите лупы с компьютера прямо на аудиотрек проекта на Move."
+   },
+   "steps": [
+    {
+     "en": "Open **Clips** and pick a cell on an audio track.",
+     "ru": "Откройте **Клипы** и выберите ячейку на аудиотреке."
+    },
+    {
+     "en": "Drop the files on the cell or press **Add loops…**.",
+     "ru": "Перетащите файлы на ячейку или нажмите **Добавить Loops…**."
+    },
+    {
+     "en": "Several files fill the track to the right, in name order.",
+     "ru": "Несколько файлов заполнят трек вправо, по порядку имён."
+    }
+   ],
+   "notes": [
+    {
+     "en": "The tempo is taken from the file name, for example `break 160bpm.wav`. Without it, the loop is fitted to whole bars.",
+     "ru": "Темп берётся из имени файла, например `break 160bpm.wav`. Если его нет, луп подгоняется под целые такты."
+    },
+    {
+     "en": "WAV and AIFF work everywhere. FLAC and MP3 are converted to WAV, on a Mac only.",
+     "ru": "WAV и AIFF работают везде. FLAC и MP3 переводятся в WAV, но только на Mac."
+    },
+    {
+     "en": "The files are stored in `Samples/UPLOAD` on Move.",
+     "ru": "Файлы ложатся на Move в `Samples/UPLOAD`."
+    }
+   ]
+  },
+  {
+   "id": "drumgen",
+   "section": "drumgen",
+   "since": "1.0.0",
+   "title": {
+    "en": "Drum generator",
+    "ru": "Генератор ударных"
+   },
+   "what": {
+    "en": "Creates a drum clip in the genre you pick, for the kit that is already on the track.",
+    "ru": "Создаёт ударный клип в выбранном жанре под тот кит, который уже стоит на треке."
+   },
+   "steps": [
+    {
+     "en": "Open **Clips**, pick a cell on a Drum Rack track and press **Generate…**.",
+     "ru": "Откройте **Клипы**, выберите ячейку на треке с Drum Rack и нажмите **Generate…**."
+    },
+    {
+     "en": "Pick a genre and press ▶ to listen.",
+     "ru": "Выберите жанр и нажмите ▶, чтобы послушать."
+    },
+    {
+     "en": "Turn **Mutation**, or press **Another** for a different pattern.",
+     "ru": "Покрутите **Мутацию** или нажмите **Ещё вариант**, чтобы взять другой рисунок."
+    },
+    {
+     "en": "Press **Put in cell** when you like it.",
+     "ru": "Когда понравится, нажмите **В ячейку**."
+    }
+   ],
+   "params": [
+    {
+     "label": {
+      "en": "Mutation",
+      "ru": "Мутация"
+     },
+     "what": {
+      "en": "How far the pattern moves from the original.",
+      "ru": "Насколько рисунок уходит от исходного."
+     },
+     "values": {
+      "en": "0 – as is, 100 – new hits from the whole genre",
+      "ru": "0 – как есть, 100 – новые удары из всего жанра"
+     },
+     "control": "genMut",
+     "min": 0,
+     "max": 100
+    },
+    {
+     "label": {
+      "en": "Bars",
+      "ru": "Такты"
+     },
+     "what": {
+      "en": "Length of the clip.",
+      "ru": "Длина клипа."
+     },
+     "values": {
+      "en": "1, 2 or 4",
+      "ru": "1, 2 или 4"
+     },
+     "control": "genBars"
+    },
+    {
+     "label": {
+      "en": "½ time",
+      "ru": "½ time"
+     },
+     "what": {
+      "en": "The rhythm plays at half speed: 140 bpm feels like 70.",
+      "ru": "Ритм идёт вдвое медленнее: 140 bpm ощущаются как 70."
+     },
+     "values": {
+      "en": "off, all, kick, kick + snare",
+      "ru": "выключено, всё, kick, kick + snare"
+     },
+     "control": "genHalf"
+    },
+    {
+     "label": {
+      "en": "Swing",
+      "ru": "Swing"
+     },
+     "what": {
+      "en": "Delays every second 16th note.",
+      "ru": "Задерживает каждую вторую шестнадцатую."
+     },
+     "values": {
+      "en": "50 – straight, 75 – strong shuffle",
+      "ru": "50 – ровно, 75 – сильный шаффл"
+     },
+     "control": "genSwing",
+     "min": 50,
+     "max": 75
+    },
+    {
+     "label": {
+      "en": "Déjà vu",
+      "ru": "Déjà vu"
+     },
+     "what": {
+      "en": "How different the bars are from each other.",
+      "ru": "Насколько такты отличаются друг от друга."
+     },
+     "values": {
+      "en": "0 – all bars the same, 100 – every bar is new",
+      "ru": "0 – все такты одинаковые, 100 – каждый новый"
+     },
+     "control": "genDeja",
+     "min": 0,
+     "max": 100
+    },
+    {
+     "label": {
+      "en": "Ghosts",
+      "ru": "Ghosts"
+     },
+     "what": {
+      "en": "Quiet hits around the snare or clap.",
+      "ru": "Тихие удары вокруг малого или клэпа."
+     },
+     "values": {
+      "en": "0 – none, 100 – many",
+      "ru": "0 – нет, 100 – много"
+     },
+     "control": "genGhost",
+     "min": 0,
+     "max": 100
+    },
+    {
+     "label": {
+      "en": "Euclid",
+      "ru": "Euclid"
+     },
+     "what": {
+      "en": "Evenly spread hits on a hat or percussion pad.",
+      "ru": "Равномерно разложенные удары на хэте или перкуссии."
+     },
+     "values": {
+      "en": "0 – off, 100 – 10 hits per bar",
+      "ru": "0 – выключено, 100 – 10 ударов на такт"
+     },
+     "control": "genEuclid",
+     "min": 0,
+     "max": 100
+    },
+    {
+     "label": {
+      "en": "MIDI",
+      "ru": "MIDI"
+     },
+     "what": {
+      "en": "Your own folder with drum `.mid` files. Its subfolders become genres.",
+      "ru": "Ваша папка с ударными `.mid`. Подпапки станут жанрами."
+     },
+     "control": "midiFolderBtn"
+    }
+   ],
+   "notes": [
+    {
+     "en": "The settings below Mutation are under **More**. The generator also learns from the drum clips in your own projects.",
+     "ru": "Всё, что ниже мутации, спрятано под **Ещё**. Генератор учится и на ударных клипах ваших проектов."
+    },
+    {
+     "en": "The preview uses simple built-in sounds, not your kit.",
+     "ru": "Прослушка идёт простыми встроенными звуками, а не вашим китом."
+    }
+   ],
+   "image": "drumgen"
+  },
+  {
+   "id": "samples-exchange",
+   "section": "samples",
+   "since": "1.0.0",
+   "title": {
+    "en": "Copy samples between Move and the computer",
+    "ru": "Обмен сэмплами между Move и компьютером"
+   },
+   "what": {
+    "en": "Move's library is on the left, a folder on your computer is on the right.",
+    "ru": "Слева библиотека Move, справа папка на компьютере."
+   },
+   "steps": [
+    {
+     "en": "Open **Samples** and choose a folder on the right.",
+     "ru": "Откройте **Samples** и выберите папку справа."
+    },
+    {
+     "en": "Drag files or folders from one side to the other.",
+     "ru": "Перетащите файлы или папки с одной стороны на другую."
+    },
+    {
+     "en": "⌘-click picks several files, Shift-click a range. On Windows use Ctrl.",
+     "ru": "⌘-щелчок выбирает несколько файлов, Shift-щелчок – ряд. На Windows – Ctrl."
+    }
+   ],
+   "notes": [
+    {
+     "en": "Nothing is overwritten: a file with the same name gets “2” added.",
+     "ru": "Ничего не затирается: файл с тем же именем получит «2»."
+    }
+   ],
+   "image": "samples"
+  },
+  {
+   "id": "samples-organize",
+   "section": "samples",
+   "since": "1.0.0",
+   "title": {
+    "en": "Tidy up samples on Move",
+    "ru": "Навести порядок в сэмплах на Move"
+   },
+   "what": {
+    "en": "Rename and move samples freely: projects, presets and Schwung that use them are updated, so nothing goes silent.",
+    "ru": "Переименовывайте и переносите сэмплы спокойно: проекты, пресеты и Schwung обновятся, и ничего не замолчит."
+   },
+   "steps": [
+    {
+     "en": "Double-click the name in the details on the right to rename a file or folder.",
+     "ru": "Дважды щёлкните имя в подробностях справа, чтобы переименовать файл или папку."
+    },
+    {
+     "en": "Drag a file onto a folder to move it.",
+     "ru": "Перетащите файл на папку, чтобы перенести."
+    },
+    {
+     "en": "The app shows which projects will change. Confirm.",
+     "ru": "Программа покажет, какие проекты изменятся. Подтвердите."
+    },
+    {
+     "en": "**Used in** lists everything that uses the file.",
+     "ru": "В разделе **Где используется** видно, кому нужен этот файл."
+    }
+   ],
+   "notes": [
+    {
+     "en": "Leave all projects on Move first, otherwise the open one may be saved with the old links.",
+     "ru": "Сначала выйдите из проектов на Move, иначе открытый сохранится со старыми ссылками."
+    },
+    {
+     "en": "On Move you can delete only files that nothing uses. On the computer deleted files go to the Trash.",
+     "ru": "На Move можно удалить только то, чем ничего не пользуется. На компьютере удалённое уходит в Корзину."
+    },
+    {
+     "en": "The **Move** switch above the right side opens a second view of Move's library, to move files between distant folders.",
+     "ru": "Переключатель **Move** над правой стороной открывает вторую панель библиотеки Move: так удобнее переносить между далёкими папками."
+    }
+   ]
+  },
+  {
+   "id": "presets-exchange",
+   "section": "presets",
+   "since": "1.0.0",
+   "title": {
+    "en": "Track presets",
+    "ru": "Пресеты треков"
+   },
+   "what": {
+    "en": "The Presets section works like Samples, but for Move's Track Presets.",
+    "ru": "Раздел Presets работает так же, как Samples, но для Track Presets на Move."
+   },
+   "steps": [
+    {
+     "en": "Open **Presets**.",
+     "ru": "Откройте **Presets**."
+    },
+    {
+     "en": "Drag presets between Move and the computer, sort them into folders and rename them.",
+     "ru": "Перетаскивайте пресеты между Move и компьютером, раскладывайте по папкам, переименовывайте."
+    }
+   ]
+  },
+  {
+   "id": "history",
+   "section": "history",
+   "since": "1.1.0",
+   "title": {
+    "en": "History: go back to an earlier version",
+    "ru": "История: вернуть прежнюю версию"
+   },
+   "what": {
+    "en": "Before every change the app saves the project. If something went wrong, go back.",
+    "ru": "Перед каждой правкой программа сохраняет проект. Если что-то пошло не так, вернитесь назад."
+   },
+   "steps": [
+    {
+     "en": "Select a project and open **History**.",
+     "ru": "Выберите проект и откройте **Историю**."
+    },
+    {
+     "en": "Find the version by time and by what was done.",
+     "ru": "Найдите версию по времени и по тому, что было сделано."
+    },
+    {
+     "en": "Press **Restore**.",
+     "ru": "Нажмите **Вернуть**."
+    }
+   ],
+   "notes": [
+    {
+     "en": "The last 20 versions are kept. The current one is saved before a restore, so the restore can be undone too.",
+     "ru": "Хранятся 20 последних версий. Перед возвратом сохраняется и текущая, так что возврат тоже можно отменить."
+    },
+    {
+     "en": "Only changes made in this app are recorded, not what you do on Move itself.",
+     "ru": "Записываются только правки из программы, а не то, что вы делаете на самом Move."
+    }
+   ],
+   "image": "history"
+  },
+  {
+   "id": "schwung",
+   "section": "schwung",
+   "since": "1.0.0",
+   "title": {
+    "en": "Schwung",
+    "ru": "Schwung"
+   },
+   "what": {
+    "en": "If you use Schwung, its modules travel together with the project.",
+    "ru": "Если вы пользуетесь Schwung, его модули переносятся вместе с проектом."
+   },
+   "steps": [
+    {
+     "en": "Turn pad control on.",
+     "ru": "Включите управление пэдами."
+    },
+    {
+     "en": "Copy projects as usual. Projects with Schwung have an **S** mark.",
+     "ru": "Копируйте проекты как обычно. Проекты со Schwung отмечены значком **S**."
+    }
+   ],
+   "notes": [
+    {
+     "en": "Schwung must be installed on Move. This app does not install it.",
+     "ru": "Сам Schwung должен стоять на Move: программа его не устанавливает."
+    }
+   ]
+  },
+  {
+   "id": "app-language-theme",
+   "section": "app",
+   "since": "1.2.0",
+   "title": {
+    "en": "Language and theme",
+    "ru": "Язык и тема"
+   },
+   "what": {
+    "en": "Two buttons at the top of the window.",
+    "ru": "Две кнопки вверху окна."
+   },
+   "steps": [
+    {
+     "en": "**EN / RU** switches the language.",
+     "ru": "**EN / RU** переключает язык."
+    },
+    {
+     "en": "**Dark / Light** switches the theme.",
+     "ru": "**Dark / Light** переключает тему."
+    }
+   ]
+  },
+  {
+   "id": "app-update",
+   "section": "app",
+   "since": "1.5.0",
+   "title": {
+    "en": "Updates",
+    "ru": "Обновления"
+   },
+   "what": {
+    "en": "The app checks for a new version by itself.",
+    "ru": "Программа сама проверяет, вышла ли новая версия."
+   },
+   "steps": [
+    {
+     "en": "When there is one, an **Update** button appears at the top.",
+     "ru": "Если вышла, вверху появится кнопка **Update**."
+    },
+    {
+     "en": "Press it: the app downloads the new version, replaces itself and opens again.",
+     "ru": "Нажмите её: программа скачает новую версию, заменит себя и откроется снова."
+    }
+   ],
+   "notes": [
+    {
+     "en": "Projects and settings stay in place.",
+     "ru": "Проекты и настройки остаются на месте."
+    }
+   ]
+  },
+  {
+   "id": "app-report",
+   "section": "app",
+   "since": "1.4.0",
+   "title": {
+    "en": "Report a problem",
+    "ru": "Сообщить о проблеме"
+   },
+   "what": {
+    "en": "A report helps the developer find the error.",
+    "ru": "Отчёт помогает разработчику найти ошибку."
+   },
+   "steps": [
+    {
+     "en": "Press **Report** at the top. In Pro it is under **⋯**.",
+     "ru": "Нажмите **Report** вверху. В Pro он под кнопкой **⋯**."
+    },
+    {
+     "en": "Write what you did and what went wrong, then press **Send report**.",
+     "ru": "Напишите, что вы делали и что пошло не так, и нажмите **Отправить отчёт**."
+    }
+   ],
+   "notes": [
+    {
+     "en": "The report has your text, the app version, your system and recent errors. No passwords or keys. Without internet it is saved to the Desktop.",
+     "ru": "В отчёте ваш текст, версия программы, система и последние ошибки. Паролей и ключей там нет. Без интернета он сохранится на Рабочий стол."
+    }
+   ]
+  },
+  {
+   "id": "safety",
+   "section": "safety",
+   "since": "1.0.0",
+   "title": {
+    "en": "Before you change a project on Move",
+    "ru": "Перед правкой проекта на Move"
+   },
+   "what": {
+    "en": "Move saves the open project by itself. If it is open while you change it from the computer, Move writes its own version over yours.",
+    "ru": "Move сам сохраняет открытый проект. Если он открыт, пока вы правите его с компьютера, Move запишет свою версию поверх вашей."
+   },
+   "steps": [
+    {
+     "en": "On Move, open another project or leave the current one.",
+     "ru": "На Move откройте другой проект или выйдите из текущего."
+    },
+    {
+     "en": "Make the change in the app.",
+     "ru": "Сделайте правку в программе."
+    },
+    {
+     "en": "Open the project on Move again.",
+     "ru": "Снова откройте проект на Move."
+    }
+   ],
+   "notes": [
+    {
+     "en": "A project deleted from Move is first copied to the `_Deleted` folder on the computer.",
+     "ru": "Проект, который вы удаляете с Move, сначала копируется в папку `_Deleted` на компьютере."
+    },
+    {
+     "en": "The app works on your computer and has no cloud. It goes online only to check for updates and to send reports; Pro also checks its key.",
+     "ru": "Программа работает на вашем компьютере, облака у неё нет. В интернет она ходит за обновлениями и с отчётами, а Pro ещё проверяет ключ."
+    }
+   ]
+  },
+  {
+   "id": "trouble",
+   "section": "trouble",
+   "since": "1.0.0",
+   "title": {
+    "en": "If something doesn't work",
+    "ru": "Если что-то не работает"
+   },
+   "what": {
+    "en": "The most common cases.",
+    "ru": "Самые частые случаи."
+   },
+   "steps": [
+    {
+     "en": "**Move is not found.** Check that both devices are on the same Wi-Fi, then type Move's IP address. On a Mac also allow the app in System Settings → Privacy & Security → Local Network.",
+     "ru": "**Move не находится.** Проверьте, что оба устройства в одной сети Wi-Fi, затем введите IP-адрес Move. На Mac ещё разрешите программе доступ: «Системные настройки» → «Конфиденциальность и безопасность» → «Локальная сеть»."
+    },
+    {
+     "en": "**Move asks for the code again.** The login has expired: enter the new code from its screen.",
+     "ru": "**Move снова просит код.** Срок входа истёк: введите новый код с экрана."
+    },
+    {
+     "en": "**“Move's SSH key has changed”.** This happens after a Move update. Press **Trust new key**.",
+     "ru": "**Программа пишет, что ключ SSH у Move сменился.** Так бывает после обновления Move. Нажмите **Доверять новому ключу**."
+    },
+    {
+     "en": "**My change disappeared.** The project was open on Move. Leave it on the device and repeat, or restore a version from History.",
+     "ru": "**Правка пропала.** Проект был открыт на Move. Выйдите из него и повторите или верните версию из «Истории»."
+    },
+    {
+     "en": "**Export of the sound doesn't finish.** Stop it, copy the project without sound and use **Record input**.",
+     "ru": "**Экспорт звука не заканчивается.** Остановите его, скопируйте проект без звука и воспользуйтесь кнопкой **Записать вход**."
+    },
+    {
+     "en": "**The page doesn't open.** Check that the small app window is open, then go to `http://127.0.0.1:28765`.",
+     "ru": "**Страница не открывается.** Проверьте, что открыто маленькое окно программы, и зайдите на `http://127.0.0.1:28765`."
+    },
+    {
+     "en": "**The disk with projects is disconnected.** Connect it and press **Refresh**, or choose another folder.",
+     "ru": "**Диск с проектами отключён.** Подключите его и нажмите **Refresh** или выберите другую папку."
+    }
+   ]
+  }
+ ]
+}
