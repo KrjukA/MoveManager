@@ -1689,16 +1689,22 @@ async function askInputs(){
   await loadInputs(); monFillInputs(S.mon?.dev); renderInspector();
   status(S.inputs.length ? `Audio inputs found: ${S.inputs.length}. Pick one in the list` : "No other audio inputs found");
 }
+/* Вход открываем по имени «default»: без него Chrome берёт не системный вход, а свой любимый микрофон.
+   Нет выбранного — системный; браузер не знает «default» — любой */
+async function openInput(dev){
+  const base = {echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:2};
+  for(const id of new Set([dev || "default", "default"])){
+    try{ return await navigator.mediaDevices.getUserMedia({audio:{...base, deviceId:{exact:id}}}); }
+    catch(e){ if(e.name === "NotAllowedError") throw e; }
+  }
+  return navigator.mediaDevices.getUserMedia({audio:base});
+}
 /* мониторинг входа (Move по USB и т. п.) — отдельно от записи */
 async function monStart(){
   await monStop();
   try{
-    const audioC = {echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:2};
     let dev = ""; try{ dev = localStorage.getItem("mm-mon-input") || ""; }catch(e){}
-    if(dev) audioC.deviceId = {exact:dev};
-    let stream;
-    try{ stream = await navigator.mediaDevices.getUserMedia({audio:audioC}); }
-    catch(e){ if(!dev) throw e; delete audioC.deviceId; stream = await navigator.mediaDevices.getUserMedia({audio:audioC}); }
+    const stream = await openInput(dev);
     await loadInputs();
     const ctx = new AudioContext(), src = ctx.createMediaStreamSource(stream), split = ctx.createChannelSplitter(2);
     src.connect(split); src.connect(ctx.destination);
@@ -1783,12 +1789,8 @@ navigator.mediaDevices?.addEventListener?.("devicechange", () => loadInputs().th
 async function recOpen(id){
   await recClose();
   try{
-    const audioC = {echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:2};
     let dev = S.mon?.dev || ""; if(!dev) try{ dev = localStorage.getItem("mm-mon-input") || ""; }catch(e){}   // вход — тот, что выбран вверху
-    if(dev) audioC.deviceId = {exact:dev};
-    let stream;
-    try{ stream = await navigator.mediaDevices.getUserMedia({audio:audioC}); }
-    catch(e){ if(!dev) throw e; delete audioC.deviceId; stream = await navigator.mediaDevices.getUserMedia({audio:audioC}); }
+    const stream = await openInput(dev);
     S.rec = {id, stream, state:"armed", label: stream.getAudioTracks()[0]?.label || "default input"};
     recStart();
   }catch(e){ status("No access to the audio input: "+e.message, true); }
