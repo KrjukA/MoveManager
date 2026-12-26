@@ -49,6 +49,11 @@ class Checker(unittest.TestCase):
         self.assertIn("nope", self.one(lambda t: t["params"][0].update(control="nope")))
         self.assertIn("max is 75", self.one(lambda t: t["params"][0].update(max=80)))
 
+    def test_control_made_in_script(self):
+        t = json.loads(json.dumps(GOOD))
+        t["params"][0] = {"label": T, "what": T, "control": "pgFx"}
+        self.assertEqual(hc.problems([t], '${slider("pgFx","Clean")}'), [])
+
     def test_html_in_text(self):
         self.assertIn("HTML", self.one(lambda t: t["title"].update(en="<b>x</b>")))
 

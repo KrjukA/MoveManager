@@ -30,7 +30,9 @@ def _texts(topic):
 def _tag(control, html):
     """Тег элемента с таким id; интерфейс частью лежит в строках JS, поэтому поиск по тексту."""
     m = re.search(r"<\w+\b(?:[^<>]|\$\{[^}]*\})*?\bid=\"" + re.escape(control) + r"\"(?:[^<>]|\$\{[^}]*\})*", html)
-    return m and m.group(0)
+    if m:
+        return m.group(0)
+    return '"%s"' % control if '"%s"' % control in html else None      # id передан строкой: slider("pgFx", …)
 
 
 def problems(topics, html):
