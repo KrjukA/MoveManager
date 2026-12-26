@@ -108,7 +108,7 @@ h2{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.015em;margin:10px 0 14px;fo
 .dlc .btn{justify-content:center}
 .tag{font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);min-height:16px}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
-/* Pro 2.0 */
+/* Pro */
 .proband{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:-12px 0 36px}
 .protag{font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--on-accent);background:var(--accent);border-radius:4px;padding:3px 8px}
 .pro2{display:grid;grid-template-columns:340px 1fr;gap:28px;align-items:start}
@@ -227,7 +227,7 @@ footer a{color:var(--dim)}
       <div class="grid">
         <div class="card"><h3>Projects <span>01</span></h3><ul>
           <li>Pads in the same 4×8 layout as on Move</li><li>Drag projects to Move and back, swap pads</li>
-          <li>Copy a project on Move with Option/Alt-drag</li><li>Groups, descriptions and notes on the computer</li></ul></div>
+          <li>Copy a project on Move with Option/Alt-drag</li><li>Groups, descriptions and notes on the computer</li><li>Pad colours from Move's palette</li></ul></div>
         <div class="card"><h3>Key &amp; tempo <span>02</span></h3><ul>
           <li>Key, scale and tempo of every project</li><li>Camelot codes to plan a live set</li>
           <li>Change key, tempo and name in place</li></ul></div>
@@ -282,12 +282,15 @@ footer a{color:var(--dim)}
   <section id="pro">
     <div class="wrap">
       <div class="mono">Pro</div>
-      <h2>KRJUK Move Manager Pro 2.0.</h2>
-      <p class="sub">Everything from the free app, plus tools to make sounds and kits for Move. Pro opens with a key; without one it works like the free version.</p>
+      <h2>KRJUK Move Manager Pro.</h2>
+      <p class="sub">Everything from the free app, plus tools to make sounds, kits and parts for Move. Pro opens with a key; without one it works like the free version.</p>
       <div class="proband"><span class="protag">New</span><a class="btn primary" id="proBuy" href="https://buy.polar.sh/polar_cl_dkglfmLlBTxNy5LoRYm3j6g9ymsH6FfvSRslP19aIIc" target="_blank" rel="noopener">Buy Pro</a><a class="btn" href="#prodl">Download Pro</a></div>
       <div class="shots">
         <figure class="shot"><img data-shot="pro-editor" alt="Sample editor: a drum break cut into 16 slices on its hits, with a fade at the end of every slice" width="2800" height="660" loading="lazy">
           <figcaption><b>Sample editor.</b> Trim, fades, normalize, filters, loop brackets on a beat grid, BPM in the name. <b>Slice</b> puts markers on the hits of a break — up to 16 — and every slice gets a short fade at its end (Tail), so it doesn't click; drag a slice's ◆ to give it its own fade. One click turns the slices into a Drum Rack kit on Move.</figcaption></figure>
+
+        <figure class="shot"><img data-shot="pro-midi" alt="Note editor: a clip on a piano roll with velocity bars below" width="3000" height="900" loading="lazy">
+          <figcaption><b>Note editor.</b> Double-click a clip to open it on a piano roll. Draw, move, copy and resize notes, set <b>Velocity</b> and <b>Chance</b>, change the clip length. An empty cell becomes a new clip. Works for projects on Move and on your computer.</figcaption></figure>
 
         <div class="pro2">
           <figure class="shot tall"><img data-shot="pro-kits" alt="Four Drum Racks from Ableton Live laid out on Move's 4×4 pads" width="680" height="792" loading="lazy">
@@ -311,12 +314,15 @@ footer a{color:var(--dim)}
         </div>
 
         <div class="pro2">
-          <figure class="shot tall"><img data-shot="pro-presetgen" alt="Drift preset generator: instrument, type and sound settings" width="604" height="960" loading="lazy">
-            <figcaption><b>Preset generator.</b> Makes new Drift presets that stay within the sound of the type you pick — bass, pad, lead, pluck, keys and more. It carefully randomizes and matches both the sound settings and the effects, learning from real presets. Straight to Move.<br><b>It learns from your own Drift presets</b> — on your computer, in Live and on Move; the app ships none of its own. The more Drift presets it has, the more varied the results: add folders with them under <b>Sources</b> in the generator.</figcaption></figure>
+          <figure class="shot tall"><img data-shot="pro-presetgen" alt="Preset generator set to Wavetable: instrument, type and sound settings" width="544" height="1144" loading="lazy">
+            <figcaption><b>Preset generator.</b> Up to 50 new presets at a time, straight to Move.</figcaption></figure>
           <div class="stack">
-            <figure class="shot"><img data-shot="pro-color" alt="Pad colour palette of Move" width="660" height="204" loading="lazy">
-              <figcaption><b>Project colour.</b> Pick the pad colour from Move's palette to sort your projects.</figcaption></figure>
-            <div class="note"><b>Also in Pro</b>Drop a .mid file from any folder straight onto a clip cell of a project.</div>
+            <div class="note"><b>Drift and Wavetable presets by type</b>Bass, Pad, Lead, Pluck, Keys, Strings and FX. The generator keeps to the sound of the type you pick; you choose how bright, hard and moving it is, how strong the effects are and how far it goes from the originals.</div>
+            <div class="note"><b>It learns from your presets</b>From the ones on Move, in Live and in the folders you add under Sources. Add them before you generate: the more there are, the more varied the results.</div>
+            <div class="note"><b>Experiment</b>Builds presets from scratch, without a type. For sounds you wouldn't come up with yourself.</div>
+            <div class="note"><b>Edit the sample of an audio clip</b>Double-click an audio clip to open its sample in the editor. Save to clip writes a copy and the clip plays it. The original stays as it is.</div>
+            <div class="note"><b>Drop a .mid onto a clip cell</b>From any folder on your computer, straight into the project.</div>
+            <div class="note"><b>Lessons in the app</b>Press ? at the top: short lessons show where every tool is. Everything is also in the <a href="manual/">manual</a>, in English and Russian.</div>
           </div>
         </div>
       </div>
