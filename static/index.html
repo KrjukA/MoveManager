@@ -310,6 +310,7 @@ button.small{padding:1px 8px;font-size:11px}
 .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--dim);margin-top:4px}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:1px;margin-right:4px}
 .chk{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:12px;margin-top:6px}
+#askChkRow[hidden]{display:none}   /* строка галки в окне вопроса видна, только когда она нужна */
 .chk input{width:auto;accent-color:var(--accent)}
 .wheel .seg{stroke:var(--bg);stroke-width:1}
 
@@ -352,6 +353,30 @@ header button#proBtn[hidden]{display:none}
 .modal .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:8px}
 .pronews{margin:0 0 10px;padding-left:18px;color:var(--text)}.pronews li{margin:3px 0}#proNews .pronote{font-size:12px;margin:0}#proNews .row{align-items:center}#proNewsLink{margin-right:auto;color:var(--accent)}
 @media (max-width:1100px){main{grid-template-columns:1fr 1fr}aside{grid-column:1/-1;border-top:1px solid var(--line);max-height:42vh}}
+/* справка и уроки (static/help.js) */
+#helpBtn{font-weight:600;min-width:28px;justify-content:center;padding:0 8px}#helpBtn.on{color:var(--accent);border-color:var(--accent)}
+.helppanel{position:fixed;right:0;bottom:0;width:330px;max-width:100vw;z-index:9;display:flex;flex-direction:column;background:var(--bg);border-left:1px solid var(--line2);border-top:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.18)}
+.helppanel[hidden],.guidehole[hidden],.guidecard[hidden]{display:none}
+.hl-h{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px}.helppanel h2{margin:0;font-size:15px;font-weight:500;line-height:1.35}
+.helppanel input{margin:0 16px 8px;width:auto;padding:6px 8px;border:1px solid var(--line2);border-radius:4px;background:var(--field);color:var(--text)}
+.hl-body{flex:1;overflow:auto;padding:0 16px 16px;scrollbar-gutter:stable;line-height:1.5}
+.hl-body h3{margin:16px 0 6px;font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.hl-i{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:none;border-radius:4px;padding:6px 8px;margin:0 -8px;width:calc(100% + 16px);white-space:normal}
+.hl-i:hover{background:var(--sel)}.hl-i span{flex:1}.hl-i em{font:11px var(--mono);color:var(--dim)}.hl-i em b{color:var(--ok)}
+.hl-pro{font:500 10px var(--mono);font-style:normal;color:var(--accent);white-space:nowrap}
+.hl-back{border:none;padding:0;margin:4px 0 10px;color:var(--accent)}.hl-body details summary{cursor:pointer;padding:6px 0;color:var(--dim)}
+.hl-body ol{margin:12px 0;padding-left:20px}.hl-body li{margin:5px 0}.hl-body b,.guidecard b,.newsbox b{font-weight:600}
+.hl-body code,.guidecard code,.newsbox code{font:11.5px var(--mono);background:var(--panel2);padding:1px 4px;border-radius:3px}
+.hl-body dl{margin:0}.hl-body dt{font-weight:600;margin-top:8px}.hl-body dd{margin:1px 0 0}.hl-body dd small{display:block;color:var(--dim);font-size:12px}
+.hl-note{border-left:2px solid var(--line2);padding-left:10px;color:var(--dim)}
+.hl-f{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--line)}.hl-f a{color:var(--accent)}
+.hl-news{margin:0 0 14px}.hl-news p{margin:2px 0 6px;color:var(--dim)}.modal .newsbox{width:440px;max-width:calc(100vw - 32px);max-height:82vh;overflow:auto}.newsbox h4{margin-bottom:14px}
+.guidehole{position:fixed;z-index:40;pointer-events:none;border:2px solid var(--pick);border-radius:6px;box-shadow:0 0 0 200vmax rgba(0,0,0,.5);transition:left .15s,top .15s,width .15s,height .15s}
+.guidehole.off{left:50%!important;top:50%!important;width:0!important;height:0!important;border:none}
+.guidecard{position:fixed;z-index:41;width:330px;max-width:calc(100vw - 24px);background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:14px 16px;box-shadow:0 8px 28px rgba(0,0,0,.35);line-height:1.5}
+.guidecard p{margin:8px 0 14px}.guidecard .row{display:flex;gap:8px}.guidecard .row .ghost{margin-right:auto}
+.gc-t{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--dim)}
+@media (prefers-reduced-motion:reduce){.guidehole{transition:none}}
 </style>
 </head>
 <body>
@@ -367,6 +392,7 @@ header button#proBtn[hidden]{display:none}
   <button id="proBtn" class="hb" hidden title="What's new in KRJUK Move Manager Pro">Pro</button>
   <button id="supportBtn" class="hb" title="Support the project — opens Ko-fi in your browser">Support</button>
   <button id="reportBtn" class="hb" title="Something went wrong? Send a short report to the developer">Report</button>
+  <button id="helpBtn" class="hb" title="Help and lessons" aria-label="Help">?</button>
   <button id="refresh" class="hb" title="Read Move and the computer folder again">Refresh</button>
 </header>
 
@@ -2832,7 +2858,7 @@ const SUPPORT_URL = "https://ko-fi.com/krjuk";       // донат разраб�
 $("#supportBtn").onclick = () => window.open(SUPPORT_URL, "_blank", "noopener");
 /* ───────── новая версия на GitHub (сборка 62) ───────── */
 async function checkUpdate(){
-  let u; try{ u = await api("GET", "/api/update"); }catch(e){ return; }
+  let u; try{ u = await api("GET", "/api/update"); }catch(e){ return; }finally{ S.updChecked = true; }
   S.update = u;
   const b = $("#updBtn"); b.hidden = !u.newer; if(!u.newer) return;
   b.textContent = `Update to ${u.latest}`;
@@ -2868,7 +2894,7 @@ async function checkProNews(){
   S.proVersion = n.version; $("#proBtn").hidden = false;
   let seen = null; try{ seen = localStorage.getItem("mm-pro-news"); }catch(e){}
   if(seen === n.version) return;
-  while($(".modal.on")) await new Promise(r => setTimeout(r, 1000));   // не поверх окна обновления или входа
+  while($(".modal.on") || Guide.busy()) await new Promise(r => setTimeout(r, 1000));   // не поверх окна обновления или входа
   showProNews();
 }
 function showProNews(){
@@ -2966,5 +2992,6 @@ $("#langBtn").onclick = () => {   // после перезагрузки вер�
   setLang(LANG === "ru" ? "en" : "ru");
 };
 </script>
+<script src="/static/help.js"></script>
 </body>
 </html>

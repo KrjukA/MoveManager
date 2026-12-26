@@ -44,7 +44,7 @@ exact: {
   "Leave these projects on Move first, or Move will save the old links back.": "Сначала выйдите из этих проектов на Move, иначе Move вернёт старые ссылки.",
   "Nothing uses it.": "Этим ничего не пользуется.",
   // шапка и разделы
-  "Switch theme": "Сменить тему",
+  "Switch theme": "Сменить тему", "Help and lessons": "Справка и уроки", "Help": "Справка",
   "Show all inputs… (allow access)": "Показать все входы… (разрешить доступ)", "Input to monitor (e.g. Move over USB)": "Какой вход слушать (например, Move по USB)",
   "Listen to the chosen input through the computer — independent of recording": "Слушать выбранный вход через компьютер — независимо от записи", "App build number": "Номер сборки программы", "App version": "Версия программы",
   "Something went wrong? Send a short report to the developer": "Что-то не так? Отправьте короткий отчёт разработчику",

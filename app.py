@@ -77,7 +77,7 @@ DEFAULT_PORT = 28765
 PORT = int(os.environ.get("MOVE_MANAGER_PORT", DEFAULT_PORT))
 LOCK = threading.RLock()
 STARTED = time.time()
-BUILD = "76"          # номер сборки: виден в шапке программы и в журнале экспорта
+BUILD = "77"          # номер сборки: виден в шапке программы и в журнале экспорта
 VERSION = "1.8.0"     # версия для друзей (последний релиз); в свойствах Mac-приложения и в отчёте
 RENDER_LOCK = threading.Lock()
 AUDIO_EXTS = {".wav", ".mp3", ".webm", ".m4a", ".mp4", ".ogg"}
@@ -111,6 +111,27 @@ def save_config():
         tmp = CONFIG_PATH.with_suffix(".tmp")
         tmp.write_text(json.dumps(CFG, ensure_ascii=False, indent=2), "utf-8")
         tmp.replace(CONFIG_PATH)
+
+
+def guide_state():
+    """Что человек уже видел в справке и уроках. У бесплатной и Pro свои записи: папка данных у них общая."""
+    rec = (CFG.get("guide") or {}).get("free")
+    used = bool(CFG.get("cookies") or CFG.get("library_chosen"))      # программой уже пользовались до появления уроков
+    return {"edition": "free", "version": VERSION, "frozen": FROZEN, "first": rec is None and not used, "seen": rec or {}}
+
+
+def guide_save(b):
+    """Записывает только известные поля и только простые имена."""
+    with LOCK:
+        rec = dict((CFG.get("guide") or {}).get("free") or {})
+        if re.fullmatch(r"\d+\.\d+\.\d+", str(b.get("version") or "")):
+            rec["version"] = b["version"]
+        for k in ("lessons", "dots"):
+            if isinstance(b.get(k), list):
+                rec[k] = [x for x in b[k] if isinstance(x, str) and re.fullmatch(r"[a-z0-9-]{1,40}", x)][:100]
+        CFG["guide"] = {**(CFG.get("guide") or {}), "free": rec}
+        save_config()
+    return {"ok": True}
 
 
 def read_json(path, default):
@@ -4196,6 +4217,10 @@ class Handler(BaseHTTPRequestHandler):
             f = STATIC_DIR / seg[1]                 # картинки интерфейса и скрипт переводов; только из static
             if f.is_file():
                 return self.send_file(f, "image/png" if f.suffix == ".png" else "text/javascript; charset=utf-8")
+        if m in ("GET", "HEAD") and len(seg) == 2 and seg[0] == "static" and re.fullmatch(r"help-[a-z]+\.json", seg[1]):
+            f = STATIC_DIR / seg[1]                 # тексты справки и уроков
+            if f.is_file():
+                return self.send_file(f, "application/json; charset=utf-8")
         if not seg or seg[0] != "api":
             return self.send_json({"error": "not found"}, 404)
         seg = seg[1:]
@@ -4224,6 +4249,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(update_info(force=bool(q.get("force"))))
         if seg == ["update", "install"] and m == "POST":
             return self.send_json(start_job("update", job_update))
+        if seg == ["guide"] and m == "GET":
+            return self.send_json(guide_state())
+        if seg == ["guide"] and m == "POST":
+            return self.send_json(guide_save(self.body()))
         if seg == ["config"] and m == "GET":
             return self.send_json({"library": str(Path(CFG["library"]).expanduser()), "libraryMissing": library_missing(),
                                    "moveUrl": CFG["move_url"],

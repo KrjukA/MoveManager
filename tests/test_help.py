@@ -13,7 +13,7 @@ FILES = ["help-common.json", "help-pro.json" if PRO else "help-free.json"]
 
 COMMON = """install connect projects-grid projects-transfer projects-all projects-copy projects-groups projects-color
 key-edit key-camelot listen-demo listen-monitor tracks clips-edit clips-midi clips-loops drumgen samples-exchange
-samples-organize presets-exchange history schwung app-language-theme app-update app-report safety trouble""".split()
+samples-organize presets-exchange history schwung app-help app-language-theme app-update app-report safety trouble""".split()
 OWN_FREE = ["sample-edit-simple"]
 OWN_PRO = """pro-key presetgen presetgen-experiment presetgen-sources sample-editor slice clip-sample live-kits
 midi-editor midi-drop key-shift""".split()

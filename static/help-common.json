@@ -971,6 +971,43 @@
    ]
   },
   {
+   "id": "app-help",
+   "section": "app",
+   "since": "1.9.0",
+   "title": {
+    "en": "Help and lessons",
+    "ru": "Справка и уроки"
+   },
+   "what": {
+    "en": "The **?** button at the top opens help on the right. It works without the internet.",
+    "ru": "Кнопка **?** вверху открывает справку справа. Она работает без интернета."
+   },
+   "steps": [
+    {
+     "en": "Press **?**. The list starts with the lessons, then the topics of the current screen.",
+     "ru": "Нажмите **?**. Сначала идут уроки, ниже – темы текущего экрана."
+    },
+    {
+     "en": "Type a word in the search field. Both English and Russian work.",
+     "ru": "Введите слово в поиске. Можно по-русски и по-английски."
+    },
+    {
+     "en": "Start a lesson: it highlights a place on the screen and explains it. ←/→ change the step, Esc closes the lesson.",
+     "ru": "Запустите урок: он подсвечивает место на экране и объясняет его. ←/→ – шаги, Esc – выйти."
+    }
+   ],
+   "notes": [
+    {
+     "en": "Lessons press nothing and save nothing for you.",
+     "ru": "Уроки сами ничего не нажимают и не записывают."
+    },
+    {
+     "en": "After an update the app shows once what is new. A dot marks new buttons until you press them.",
+     "ru": "После обновления программа один раз покажет, что нового. Точка отмечает новые кнопки, пока вы их не нажмёте."
+    }
+   ]
+  },
+  {
    "id": "app-language-theme",
    "section": "app",
    "since": "1.2.0",
@@ -1128,6 +1165,356 @@
     {
      "en": "**The disk with projects is disconnected.** Connect it and press **Refresh**, or choose another folder.",
      "ru": "**Диск с проектами отключён.** Подключите его и нажмите **Refresh** или выберите другую папку."
+    }
+   ]
+  }
+ ],
+ "lessons": [
+  {
+   "id": "first-steps",
+   "topic": "connect",
+   "title": {
+    "en": "First steps",
+    "ru": "Первые шаги"
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "The green dot means the app sees Move. If Move shows a code on its screen, type it into the app.",
+      "ru": "Зелёная точка – программа видит Move. Если Move показал код на экране, введите его в программе."
+     },
+     "sel": ".conn",
+     "prep": "projects"
+    },
+    {
+     "text": {
+      "en": "These are the projects on Move: the same 4×8 pads as on the device. Drag a project to another pad to move it.",
+      "ru": "Это проекты на Move: те же пэды 4×8, что и на девайсе. Перетащите проект на другой пэд, чтобы переставить."
+     },
+     "sel": "#moveGrid",
+     "prep": "projects"
+    },
+    {
+     "text": {
+      "en": "These are the projects on the computer. Drag a pad here to copy a project from Move, and drag it back to return it.",
+      "ru": "Это проекты на компьютере. Перетащите сюда пэд, чтобы скопировать проект с Move, и обратно – чтобы вернуть."
+     },
+     "sel": "#libGrid",
+     "prep": "projects"
+    },
+    {
+     "text": {
+      "en": "The selected project opens here: its **Tracks**, **Clips** and **History** with earlier versions.",
+      "ru": "Здесь открывается выбранный проект: **Треки**, **Клипы** и **История** с прошлыми версиями."
+     },
+     "sel": "#insp .tabs",
+     "prep": "projects",
+     "wait": [
+      {
+       "sel": "#moveGrid",
+       "text": {
+        "en": "Click any project on Move to continue.",
+        "ru": "Щёлкните любой проект на Move, чтобы продолжить."
+       }
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "**Samples** and **Presets** show the Move library next to your folders on the computer. Drag files between them.",
+      "ru": "**Samples** и **Presets** показывают библиотеку Move рядом с папками компьютера. Перетаскивайте файлы между ними."
+     },
+     "sel": "header .views"
+    },
+    {
+     "text": {
+      "en": "Help and lessons are always here. And one rule: before editing a project on Move, leave it on the device, or Move saves its own version over yours.",
+      "ru": "Справка и уроки всегда здесь. И одно правило: перед правкой проекта на Move выйдите из него на девайсе, иначе Move сохранит свою версию поверх вашей."
+     },
+     "sel": "#helpBtn"
+    }
+   ]
+  },
+  {
+   "id": "clips",
+   "topic": "clips-edit",
+   "title": {
+    "en": "Clips",
+    "ru": "Клипы"
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "Clips of the selected project are on this tab.",
+      "ru": "Клипы выбранного проекта – на этой вкладке."
+     },
+     "sel": "[data-tab=clips]",
+     "prep": "clips",
+     "wait": [
+      {
+       "sel": "#moveGrid",
+       "text": {
+        "en": "Click any project on Move to continue.",
+        "ru": "Щёлкните любой проект на Move, чтобы продолжить."
+       }
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Rows are tracks, columns are scenes. Drag a clip to an empty cell to move it, or onto another clip to swap them.",
+      "ru": "Строки – треки, столбцы – сцены. Перетащите клип в пустую ячейку, чтобы перенести, или на другой клип, чтобы поменять местами."
+     },
+     "sel": ".clipgrid",
+     "prep": "clips",
+     "wait": [
+      {
+       "sel": "#moveGrid",
+       "text": {
+        "en": "Click any project on Move to continue.",
+        "ru": "Щёлкните любой проект на Move, чтобы продолжить."
+       }
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Hold ⌥ (Alt) while dragging to make a copy. From the keyboard: ⌘C, ⌘X, ⌘V and ⌫, on Windows – with Ctrl.",
+      "ru": "С ⌥ (Alt) при перетаскивании получится копия. С клавиатуры: ⌘C, ⌘X, ⌘V и ⌫, на Windows – с Ctrl."
+     },
+     "sel": ".clipgrid",
+     "prep": "clips",
+     "wait": [
+      {
+       "sel": "#moveGrid",
+       "text": {
+        "en": "Click any project on Move to continue.",
+        "ru": "Щёлкните любой проект на Move, чтобы продолжить."
+       }
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Buttons for the selected cell: save the clip as a `.mid` file, load a `.mid` or delete the clip. An audio track has a button for loops.",
+      "ru": "Кнопки для выбранной ячейки: сохранить клип файлом `.mid`, загрузить `.mid` или удалить клип. На аудиотреке – кнопка для лупов."
+     },
+     "sel": ".clipacts",
+     "prep": "clips",
+     "wait": [
+      {
+       "sel": ".clipgrid",
+       "text": {
+        "en": "Click any cell to continue.",
+        "ru": "Щёлкните любую ячейку, чтобы продолжить."
+       }
+      },
+      {
+       "sel": "#moveGrid",
+       "text": {
+        "en": "Click any project on Move to continue.",
+        "ru": "Щёлкните любой проект на Move, чтобы продолжить."
+       }
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Every edit keeps the earlier version. If something went wrong, restore it in **History**.",
+      "ru": "Перед каждой правкой сохраняется прошлая версия. Если что-то пошло не так, верните её в **Истории**."
+     },
+     "sel": "[data-tab=history]",
+     "prep": "clips",
+     "wait": [
+      {
+       "sel": "#moveGrid",
+       "text": {
+        "en": "Click any project on Move to continue.",
+        "ru": "Щёлкните любой проект на Move, чтобы продолжить."
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "drumgen",
+   "topic": "drumgen",
+   "title": {
+    "en": "Drum generator",
+    "ru": "Генератор ударных"
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "Click a cell on a **Drum Rack** track, then press **Generate…**.",
+      "ru": "Щёлкните ячейку на треке с **Drum Rack** и нажмите **Generate…**."
+     },
+     "sel": "#genOpen",
+     "prep": "clips",
+     "wait": [
+      {
+       "sel": ".clipgrid",
+       "text": {
+        "en": "Click a cell on a **Drum Rack** track to continue.",
+        "ru": "Щёлкните ячейку на треке с **Drum Rack**, чтобы продолжить."
+       }
+      },
+      {
+       "sel": "#moveGrid",
+       "text": {
+        "en": "Click any project on Move to continue.",
+        "ru": "Щёлкните любой проект на Move, чтобы продолжить."
+       }
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Choose the genre here.",
+      "ru": "Здесь выбирается жанр."
+     },
+     "sel": "#genSource",
+     "wait": [
+      {
+       "sel": "#genOpen",
+       "text": {
+        "en": "Press **Generate…** to continue.",
+        "ru": "Нажмите **Generate…**, чтобы продолжить."
+       }
+      },
+      {
+       "sel": ".clipgrid",
+       "text": {
+        "en": "Click a cell on a **Drum Rack** track to continue.",
+        "ru": "Щёлкните ячейку на треке с **Drum Rack**, чтобы продолжить."
+       }
+      },
+      {
+       "sel": "#moveGrid",
+       "text": {
+        "en": "Click any project on Move to continue.",
+        "ru": "Щёлкните любой проект на Move, чтобы продолжить."
+       }
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Listen to the pattern. The preview uses simple built-in sounds, not your kit.",
+      "ru": "Послушайте рисунок. Прослушка идёт простыми встроенными звуками, а не вашим китом."
+     },
+     "sel": "#genPlay"
+    },
+    {
+     "text": {
+      "en": "**Mutation** changes the pattern: further right – further from the original.",
+      "ru": "**Мутация** меняет рисунок: чем правее, тем дальше от исходного."
+     },
+     "sel": "#genMut"
+    },
+    {
+     "text": {
+      "en": "Under **More**: number of bars, swing, quiet ghost hits, Euclid and déjà vu.",
+      "ru": "Под **Ещё**: число тактов, swing, тихие удары Ghosts, Euclid и Déjà vu."
+     },
+     "sel": "#genMore > summary"
+    },
+    {
+     "text": {
+      "en": "When you like it, **Put in cell** writes the clip into the project. Until then nothing changes.",
+      "ru": "Когда понравится, **В ячейку** запишет клип в проект. До этого ничего не меняется."
+     },
+     "sel": "#genPut"
+    }
+   ]
+  },
+  {
+   "id": "key",
+   "topic": "key-camelot",
+   "title": {
+    "en": "Key and the Camelot wheel",
+    "ru": "Тональность и колесо Камелота"
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "This line shows the key and tempo of the project. The coloured tag is the Camelot code. Double-click the line to edit it.",
+      "ru": "В этой строке – тональность и темп проекта. Цветная метка – код Камелота. Дважды щёлкните строку, чтобы править."
+     },
+     "sel": "[data-keyedit]",
+     "prep": "tracks",
+     "wait": [
+      {
+       "sel": "#keyTempo",
+       "text": {
+        "en": "The key is open for editing. Press **Next**.",
+        "ru": "Тональность уже открыта для правки. Нажмите **Дальше**."
+       }
+      },
+      {
+       "sel": "#moveGrid",
+       "text": {
+        "en": "Click any project on Move to continue.",
+        "ru": "Щёлкните любой проект на Move, чтобы продолжить."
+       }
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Set the key by its Camelot code, or by root and scale next to it. The tempo is here too.",
+      "ru": "Задайте тональность кодом Камелота или тоникой и ладом рядом. Темп – тоже здесь."
+     },
+     "sel": "#keyCamSel",
+     "wait": [
+      {
+       "sel": "[data-keyedit]",
+       "text": {
+        "en": "Double-click this line to continue.",
+        "ru": "Дважды щёлкните эту строку, чтобы продолжить."
+       }
+      },
+      {
+       "sel": "#moveGrid",
+       "text": {
+        "en": "Click any project on Move to continue.",
+        "ru": "Щёлкните любой проект на Move, чтобы продолжить."
+       }
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "On the wheel the project's key and the compatible ones light up. The same colours mark suitable projects in the lists. Clicking a sector also sets the key.",
+      "ru": "На колесе подсвечены тональность проекта и совместимые. Такими же цветами отмечены подходящие проекты в списках. Щелчок по сектору тоже задаёт тональность."
+     },
+     "sel": "#insp svg[role=img]",
+     "wait": [
+      {
+       "sel": "#moveGrid",
+       "text": {
+        "en": "Click any project on Move to continue.",
+        "ru": "Щёлкните любой проект на Move, чтобы продолжить."
+       }
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Nothing is saved until you press **Apply changes**.",
+      "ru": "Пока вы не нажали **Применить**, ничего не сохраняется."
+     },
+     "sel": "#applyOrder",
+     "wait": [
+      {
+       "sel": "#moveGrid",
+       "text": {
+        "en": "Click any project on Move to continue.",
+        "ru": "Щёлкните любой проект на Move, чтобы продолжить."
+       }
+      }
+     ]
     }
    ]
   }

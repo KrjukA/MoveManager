@@ -91,5 +91,133 @@
    ],
    "image": "sample-edit-simple"
   }
+ ],
+ "lessons": [
+  {
+   "id": "sample-edit-simple",
+   "topic": "sample-edit-simple",
+   "title": {
+    "en": "Sample editor",
+    "ru": "Редактор сэмплов"
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "On the left are samples on Move, on the right – folders on the computer. A double-click on a file opens the editor.",
+      "ru": "Слева сэмплы на Move, справа – папки компьютера. Двойной щелчок по файлу открывает редактор."
+     },
+     "sel": "#moveGrid",
+     "prep": "samples"
+    },
+    {
+     "text": {
+      "en": "Drag on the wave to select the part you need. The wheel zooms.",
+      "ru": "Протяните по волне, чтобы выделить нужную часть. Колесо приближает."
+     },
+     "sel": "#edWave",
+     "wait": [
+      {
+       "sel": "#ulEdit",
+       "text": {
+        "en": "Press **Edit** to continue.",
+        "ru": "Нажмите **Править**, чтобы продолжить."
+       }
+      },
+      {
+       "sel": "#moveGrid",
+       "text": {
+        "en": "Double-click any sample to continue.",
+        "ru": "Дважды щёлкните любой сэмпл, чтобы продолжить."
+       }
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Listen to the selection. Space does the same.",
+      "ru": "Послушайте выделенное. То же делает пробел."
+     },
+     "sel": "#edPlay"
+    },
+    {
+     "text": {
+      "en": "**Trim** keeps only the selection.",
+      "ru": "**Обрезать** оставит только выделенное."
+     },
+     "sel": "#edTrim"
+    },
+    {
+     "text": {
+      "en": "**Low cut** removes rumble and lows. You hear it at once.",
+      "ru": "**Обрез низа** убирает гул и низ. Слышно сразу."
+     },
+     "sel": ".edcut"
+    },
+    {
+     "text": {
+      "en": "The result is saved as a new file next to the original. The original stays as it is.",
+      "ru": "Результат сохранится новым файлом рядом с исходным. Исходный не меняется."
+     },
+     "sel": "#edSave"
+    }
+   ]
+  }
+ ],
+ "news": [
+  {
+   "id": "help",
+   "version": "1.9.0",
+   "title": {
+    "en": "Help and lessons inside the app",
+    "ru": "Справка и уроки внутри программы"
+   },
+   "text": {
+    "en": "Press **?** at the top: answers for the current screen, search and short lessons that show where everything is.",
+    "ru": "Нажмите **?** вверху: ответы про текущий экран, поиск и короткие уроки, которые показывают, где что находится."
+   },
+   "lesson": "first-steps",
+   "sel": "#helpBtn"
+  },
+  {
+   "id": "sample-edit",
+   "version": "1.8.0",
+   "title": {
+    "en": "Sample editor",
+    "ru": "Редактор сэмплов"
+   },
+   "text": {
+    "en": "Double-click a sample: trim, cut the lows, raise the level. The original stays as it is.",
+    "ru": "Дважды щёлкните сэмпл: обрезка, срез низа, громкость. Исходный файл не меняется."
+   },
+   "lesson": "sample-edit-simple",
+   "sel": "[data-view=samples]"
+  },
+  {
+   "id": "pull-all",
+   "version": "1.7.8",
+   "title": {
+    "en": "All projects to the computer at once",
+    "ru": "Все проекты на компьютер сразу"
+   },
+   "text": {
+    "en": "**All to computer →** above the pads copies everything, or only the new projects.",
+    "ru": "**All to computer →** над пэдами копирует всё или только новые проекты."
+   },
+   "topic": "projects-all",
+   "sel": "#pullAll"
+  },
+  {
+   "id": "color",
+   "version": "1.7.4",
+   "title": {
+    "en": "Project colour",
+    "ru": "Цвет проекта"
+   },
+   "text": {
+    "en": "Pick the pad colour in the right panel.",
+    "ru": "Цвет пэда выбирается в правой панели."
+   },
+   "topic": "projects-color"
+  }
  ]
 }

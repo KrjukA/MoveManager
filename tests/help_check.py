@@ -71,3 +71,64 @@ def problems(topics, html):
                     if not m or m.group(1) != str(p[a]):
                         bad(f"{c}: {a} is {m and m.group(1)}, help says {p[a]}")
     return out
+
+
+PREP = {"projects", "samples", "presets", "tracks", "clips", "history"}      # подготовка шага: Guide PREP в help.js
+
+
+def selector_missing(sel, html):
+    """Части селектора (id, класс, атрибут), которых нет в интерфейсе."""
+    out = []
+    for a, v in re.findall(r"\[([a-z-]+)=([a-z0-9-]+)\]", sel):
+        if not re.search(rf'{a}=\\?"{v}\\?"', html) and not re.search(rf"{a}=\\?\"\$\{{", html):
+            out.append(f"[{a}={v}]")
+    bare = re.sub(r"\[[^\]]*\]", " ", sel)
+    out += [f"[{a}]" for a in re.findall(r"\[([a-z-]+)\]", sel) if a not in html]
+    out += [f"#{i}" for i in re.findall(r"#([A-Za-z0-9_-]+)", bare) if f'id="{i}"' not in html]
+    out += [f".{c}" for c in re.findall(r"\.([A-Za-z0-9_-]+)", bare) if not re.search(rf'class="[^"]*\b{c}\b', html)]
+    return out
+
+
+def guide_problems(lessons, news, topics, html):
+    out, topic_ids, lesson_ids = [], {t["id"] for t in topics}, [x["id"] for x in lessons]
+
+    def text(where, s):
+        for lang in ("en", "ru"):
+            v = (s or {}).get(lang)
+            if not isinstance(v, str) or not v.strip():
+                out.append(f"{where}: no {lang}")
+            elif TAG.search(v):
+                out.append(f"{where}: HTML tag in {lang}")
+
+    def sel(where, s):
+        out.extend(f"{where}: no {x} on the page" for x in selector_missing(s, html))
+    if len(set(lesson_ids)) != len(lesson_ids):
+        out.append("duplicate lesson")
+    for x in lessons:
+        if x.get("topic") not in topic_ids:
+            out.append(f"{x['id']}: unknown topic {x.get('topic')}")
+        text(x["id"], x.get("title"))
+        for n, s in enumerate(x["steps"], 1):
+            where = f"{x['id']}/{n}"
+            text(where, s.get("text"))
+            if s.get("prep", "projects") not in PREP:
+                out.append(f"{where}: unknown prep {s['prep']}")
+            for w in [s] if s.get("sel") else []:
+                sel(where, w["sel"])
+            for w in s.get("wait", []):
+                sel(where, w["sel"])
+                text(where + " wait", w.get("text"))
+    seen = set()
+    for n in news:
+        text(n["id"], n.get("title"))
+        text(n["id"], n.get("text"))
+        if (n["id"], n["version"]) in seen or not re.fullmatch(r"\d+\.\d+\.\d+", n["version"]):
+            out.append(f"{n['id']}: bad version or duplicate")
+        seen.add((n["id"], n["version"]))
+        if n.get("lesson") and n["lesson"] not in lesson_ids or n.get("topic") and n["topic"] not in topic_ids:
+            out.append(f"{n['id']}: unknown lesson or topic")
+        if not (n.get("lesson") or n.get("topic")):
+            out.append(f"{n['id']}: nothing to show")
+        if n.get("sel"):
+            sel(n["id"], n["sel"])
+    return out
