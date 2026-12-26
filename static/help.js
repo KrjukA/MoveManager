@@ -61,8 +61,14 @@ const Guide = (() => {
     const L = D.lessons.map(l => `<button class="hl-i" data-lesson="${l.id}"><span>${esc(tx(l.title))}</span>${l.pro ? `<i class="hl-pro">Pro${locked(l) ? " · "+w("key") : ""}</i>` : ""}<em>${
       st.lessons.includes(l.id) ? `<b title="${w("passed")}">✓</b>` : l.steps.length+" "+w("steps")}</em></button>`).join("");
     const sect = Object.keys(NAMES).map(s => [s, D.topics.filter(t => t.section === s)]).filter(x => x[1].length);
-    return `<h3>${w("lessons")}</h3>${L}<h3>${w("here")}</h3>${here().map(li).join("")}<h3>${w("all")}</h3>${
+    return `<h3>${w("lessons")}</h3>${L}<h3>${w("here")}</h3><div class="hl-here">${here().map(li).join("")}</div><h3>${w("all")}</h3>${
       sect.map(([s, ts]) => `<details><summary>${esc(NAMES[s][ru() ? 1 : 0])}</summary>${ts.map(li).join("")}</details>`).join("")}`;
+  }
+  /* «Этот экран» идёт за программой: раздел, вкладка или редактор сменились — меняется только этот список, прокрутка на месте */
+  function follow(){
+    const box = !panel.hidden && D && view.name === "home" && panel.querySelector(".hl-here"); if(!box) return;
+    const now = here(), ids = [...box.children].map(b => b.dataset.topic).join();
+    if(now.map(t => t.id).join() !== ids) box.innerHTML = now.map(li).join("");
   }
   function topicHTML(t){
     const l = D.lessons.find(x => x.topic === t.id);
@@ -198,6 +204,7 @@ const Guide = (() => {
     card.addEventListener("click", e => { const g = e.target.closest("[data-g]")?.dataset.g; if(!g || !run) return; if(g === "skip") stop(); else go(g === "next" ? 1 : -1); });
     $("#helpBtn").onclick = () => panel.hidden ? open() : close();
     $("#langBtn").addEventListener("click", () => { if(!panel.hidden) draw(); if(run) run.at = undefined; });
+    setInterval(follow, 250);
     addEventListener("resize", () => { if(!panel.hidden) place(); });
     document.addEventListener("click", e => { if(!D || !st.dots.length || !(e.target instanceof Element)) return;
       undot(D.news.filter(n => n.sel && st.dots.includes(n.id) && e.target.closest(n.sel)).map(n => n.id)); }, true);
