@@ -16,12 +16,14 @@ An app for managing Ableton Move projects, samples and presets right from your c
 
 **Like it?** The app is free. You can support it here: https://ko-fi.com/krjuk — or with the Support button in the app.
 
-![Projects on Move and on the computer](docs/screenshots/projects.png)
+![Projects on Move and on the computer](docs/screenshots/projects.jpg)
 
 ## Projects
 
 - Projects are shown just like on Move: a 4×8 grid with the same layout.
 - Drag projects from the computer to Move and back, and move them from pad to pad on Move.
+- Copy all projects from Move to the computer at once.
+- Give a project a colour from Move's palette.
 - On the computer, sort projects into groups, rename them and add a description and notes.
 - See what's inside a project: tracks, instruments and presets, along with the folder they come from.
 
@@ -43,7 +45,7 @@ An app for managing Ableton Move projects, samples and presets right from your c
 - Copy, cut and paste clips (⌘C / ⌘X / ⌘V), delete them, move them between tracks and swap them.
 - Load audio clips into audio track slots, move and delete them.
 
-![Clips and the drum generator](docs/screenshots/clips-generator.png)
+<img src="docs/screenshots/clips-generator.jpg" alt="Clips and the drum generator" width="420">
 
 ## Drum generator
 
@@ -59,7 +61,9 @@ An app for managing Ableton Move projects, samples and presets right from your c
 - Find and delete samples that no project uses.
 - Trim a sample, cut its low end or normalize it, and save the result as a new file. The original stays as it is.
 
-![Samples on Move and on the computer](docs/screenshots/samples.png)
+![Samples on Move and on the computer](docs/screenshots/samples.jpg)
+
+![Sample editor](docs/screenshots/sample-editor.jpg)
 
 ## Schwung support
 
@@ -68,6 +72,8 @@ An app for managing Ableton Move projects, samples and presets right from your c
 ## Help inside the app
 
 - The **?** button opens help for the current screen, with search and short lessons that show where everything is. Works offline, in English and Russian.
+
+![A lesson highlights the clip grid and explains it](docs/screenshots/lesson.jpg)
 
 ## History and undo
 
